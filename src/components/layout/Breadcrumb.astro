@@ -1,0 +1,72 @@
+---
+export interface BreadcrumbItem {
+  label: string;
+  shortLabel?: string;
+  href?: string;
+  isUnit?: boolean;
+}
+
+export interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+
+function formatLabel(label: string): string {
+  if (!label) return '';
+  return label.replace(/^Chapter\s+(\d+)/i, 'Ch $1');
+}
+
+function isTextUnit(label: string): boolean {
+  return /^(TEXT|Text|Verse|Unit|Mantra)\s+\d+/i.test(label);
+}
+
+function getShortLabel(label: string, customShort?: string): string {
+  if (customShort) return customShort;
+  const formatted = formatLabel(label);
+  if (/Bhagavad-g[īi]t[āa]/i.test(formatted)) return 'BG';
+  if (/Śr[īi]mad-Bh[āa]gavatam/i.test(formatted)) return 'SB';
+  if (/Īśopaniṣad/i.test(formatted)) return 'ISO';
+  return formatted;
+}
+---
+
+<nav aria-label="Breadcrumb" class="py-1 text-xs font-sans text-stone-500 dark:text-stone-400">
+  <ol class="flex items-center space-x-1 sm:space-x-1.5 flex-nowrap overflow-x-auto no-scrollbar py-0.5">
+    <li class="inline-flex items-center shrink-0">
+      <a href="/" class="hover:text-amber-800 dark:hover:text-amber-400 transition-colors flex items-center gap-1" title="Home">
+        <svg class="w-3.5 h-3.5 text-stone-500 dark:text-stone-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span class="hidden sm:inline">Home</span>
+      </a>
+    </li>
+
+    {items.map((item, index) => {
+      const isLast = index === items.length - 1;
+      const isUnit = item.isUnit || isTextUnit(item.label);
+      const isLibrary = item.label.toLowerCase() === 'library';
+      const formatted = formatLabel(item.label);
+      const short = getShortLabel(item.label, item.shortLabel);
+
+      return (
+        <li class={`inline-flex items-center shrink-0 ${isUnit ? 'hidden sm:inline-flex' : ''} ${isLibrary && items.length > 2 ? 'hidden sm:inline-flex' : ''}`}>
+          <svg class="w-3 h-3 text-stone-300 dark:text-stone-600 mx-0.5 sm:mx-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+          </svg>
+          {item.href && !isLast ? (
+            <a href={item.href} class="hover:text-amber-800 dark:hover:text-amber-400 transition-colors truncate max-w-[120px] sm:max-w-none">
+              <span class="sm:hidden">{short}</span>
+              <span class="hidden sm:inline">{formatted}</span>
+            </a>
+          ) : (
+            <span class="text-stone-800 dark:text-stone-200 font-medium truncate max-w-[140px] sm:max-w-xs">
+              <span class="sm:hidden">{short}</span>
+              <span class="hidden sm:inline">{formatted}</span>
+            </span>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>

@@ -1,0 +1,330 @@
+---
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Breadcrumb, { type BreadcrumbItem } from '../components/layout/Breadcrumb.astro';
+import QuoteCardModal from '../components/islands/QuoteCardModal.svelte';
+import SeoHead from '../components/layout/SeoHead.astro';
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  canonicalUrl?: string;
+  lang?: 'en' | 'hi';
+  alternateUrls?: { en: string; hi: string };
+  schemaData?: Record<string, any>;
+  ogType?: 'website' | 'article' | 'book';
+  keywords?: string[];
+  exactTitle?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'Ultra-lightweight, offline-capable digital reading platform for Vedic scriptures and Indic literature.',
+  breadcrumbs,
+  canonicalUrl,
+  lang = 'en',
+  alternateUrls,
+  schemaData,
+  ogType = 'website',
+  keywords,
+  exactTitle = false,
+  noindex = false
+} = Astro.props;
+
+const siteUrl = 'https://vedakosa.com';
+const resolvedCanonicalUrl = canonicalUrl || `${siteUrl}${Astro.url.pathname.replace(/\/$/, '') || '/'}`;
+const finalTitle = exactTitle || title.includes('VedaKosa')
+  ? title
+  : `${title} | VedaKosa`;
+---
+
+<!doctype html>
+<html
+  lang={lang}
+  data-reader-lang={lang === 'hi' ? 'hi' : undefined}
+  data-reader-width="full"
+  class="bg-[#fcfbf7] dark:bg-[#141210] text-stone-900 dark:text-stone-100 scroll-smooth antialiased"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#fcfbf7" />
+    <SeoHead
+      title={finalTitle}
+      description={description}
+      canonicalUrl={resolvedCanonicalUrl}
+      lang={lang}
+      alternateUrls={alternateUrls}
+      schemaData={schemaData}
+      ogType={ogType}
+      keywords={keywords}
+      noindex={noindex}
+    />
+
+    <!-- Instant Theme & Reading Settings Initializer (prevents flash of unstyled content) -->
+    <script is:inline>
+      (() => {
+        try {
+          // 1. Theme
+          const savedTheme = localStorage.getItem('theme');
+          if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+
+          // 2. Font Size
+          const savedSize = localStorage.getItem('reader_font_size');
+          if (savedSize) {
+            document.documentElement.style.setProperty('--reader-font-size', savedSize + 'px');
+          }
+
+          // 3. View Options (Hide/Show apparatus sections, Purport always visible by default)
+          document.documentElement.removeAttribute('data-hide-purport');
+          try {
+            if (!localStorage.getItem('reader_purport_v2_migrated')) {
+              localStorage.setItem('reader_purport_v2_migrated', 'true');
+              const rawOpts = localStorage.getItem('reader_view_options');
+              if (rawOpts) {
+                const parsed = JSON.parse(rawOpts);
+                parsed.purport = true;
+                localStorage.setItem('reader_view_options', JSON.stringify(parsed));
+              }
+            }
+          } catch (e) {}
+
+          const savedOpts = localStorage.getItem('reader_view_options');
+          if (savedOpts) {
+            try {
+              const opts = JSON.parse(savedOpts);
+              if (opts.devanagari === false) document.documentElement.setAttribute('data-hide-deva', 'true');
+              if (opts.iast === false) document.documentElement.setAttribute('data-hide-iast', 'true');
+              if (opts.synonyms === false) document.documentElement.setAttribute('data-hide-synonyms', 'true');
+              if (opts.translation === false) document.documentElement.setAttribute('data-hide-translation', 'true');
+            } catch (e) {}
+          }
+          // 4. Full Width Layout (Default is full width unless explicitly set to 'boxed')
+          const savedWidth = localStorage.getItem('reader_full_width');
+          if (savedWidth === 'boxed') {
+            document.documentElement.removeAttribute('data-reader-width');
+            document.documentElement.setAttribute('data-reader-width', 'boxed');
+          } else {
+            document.documentElement.setAttribute('data-reader-width', 'full');
+          }
+          // 5. Language Preference
+          const savedLang = localStorage.getItem('preferred_language');
+          if (savedLang === 'hi') {
+            document.documentElement.setAttribute('data-reader-lang', 'hi');
+          }
+        } catch (e) {}
+
+        function applyReaderLanguage(lang) {
+          const isHi = lang === 'hi';
+          if (isHi) {
+            document.documentElement.setAttribute('data-reader-lang', 'hi');
+          } else {
+            document.documentElement.removeAttribute('data-reader-lang');
+          }
+          document.querySelectorAll('.lang-content-en, .lang-text-en').forEach((el) => {
+            el.style.setProperty('display', isHi ? 'none' : '', isHi ? 'important' : '');
+          });
+          document.querySelectorAll('.lang-content-hi').forEach((el) => {
+            el.style.setProperty('display', isHi ? 'block' : 'none', 'important');
+          });
+          document.querySelectorAll('.lang-text-hi').forEach((el) => {
+            el.style.setProperty('display', isHi ? 'inline' : 'none', 'important');
+          });
+          // Synchronize any lang-select dropdowns on the page
+          document.querySelectorAll('#lang-select').forEach((sel) => {
+            if (sel && sel.value !== lang) sel.value = lang;
+          });
+          try { localStorage.setItem('preferred_language', lang); } catch (e) {}
+        }
+
+        // Apply on DOMContentLoaded if Hindi was saved
+        document.addEventListener('DOMContentLoaded', () => {
+          const lang = localStorage.getItem('preferred_language') || (document.documentElement.getAttribute('data-reader-lang') === 'hi' ? 'hi' : 'en');
+          if (lang === 'hi') {
+            applyReaderLanguage('hi');
+          }
+        });
+
+        // Listen for direct change events on lang-select anywhere
+        document.addEventListener('change', (e) => {
+          if (e.target && e.target.id === 'lang-select') {
+            applyReaderLanguage(e.target.value);
+          }
+        });
+
+        window.addEventListener('reader-language-change', (e) => {
+          if (e.detail && e.detail.lang) {
+            applyReaderLanguage(e.detail.lang);
+          }
+        });
+      })();
+    </script>
+
+    <!-- Web Fonts: Source Serif 4 (Medium.com body serif), Noto Serif Indic fonts & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&family=Noto+Serif+Devanagari:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600&family=Noto+Serif+Telugu:wght@400;600&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style is:global>
+      :root {
+        /* Medium.com canonical typography: Charter / Source Serif 4 */
+        font-family: Charter, 'Bitstream Charter', 'Source Serif 4', 'Source Serif Pro', 'Sitka Text', Cambria, Georgia, serif;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      body {
+        font-family: Charter, 'Bitstream Charter', 'Source Serif 4', 'Source Serif Pro', 'Sitka Text', Cambria, Georgia, serif;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      .font-serif {
+        font-family: Charter, 'Bitstream Charter', 'Source Serif 4', 'Source Serif Pro', 'Sitka Text', Cambria, Georgia, serif !important;
+      }
+      .font-sans {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+      }
+      #verse-devanagari,
+      .apparatus-shloka-deva,
+      .scalable-devanagari {
+        font-family: 'Noto Serif Devanagari', Charter, 'Bitstream Charter', 'Source Serif 4', Georgia, serif !important;
+      }
+      .pada-text.audio-synced-active {
+        background-color: #fef3c7 !important;
+        color: #78350f !important;
+        box-shadow: 0 0 0 2px #fde68a;
+      }
+      :global(.dark) .pada-text.audio-synced-active,
+      html.dark .pada-text.audio-synced-active {
+        background-color: #78350f !important;
+        color: #fef3c7 !important;
+        box-shadow: 0 0 0 2px #d97706 !important;
+      }
+      html[data-reader-lang="hi"] .lang-content-en,
+      html[data-reader-lang="hi"] .lang-text-en {
+        display: none !important;
+      }
+      html[data-reader-lang="hi"] .lang-content-hi,
+      html[data-reader-lang="hi"] .lang-text-hi {
+        display: block !important;
+      }
+      html[data-reader-lang="hi"] span.lang-text-hi {
+        display: inline !important;
+      }
+      .sentence-target-highlight {
+        background-color: #fef08a !important;
+        color: #854d0e !important;
+        border-radius: 6px;
+        padding: 2px 6px;
+        box-shadow: 0 0 0 3px #fde047;
+        transition: all 1.8s ease-out;
+      }
+      :where(.dark, html.dark) .sentence-target-highlight {
+        background-color: #78350f !important;
+        color: #fef3c7 !important;
+        box-shadow: 0 0 0 3px #d97706;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#fcfbf7] dark:bg-[#141210] text-stone-900 dark:text-stone-100 selection:bg-amber-200/80 selection:text-amber-950 dark:selection:bg-amber-950 dark:selection:text-amber-200 transition-colors duration-150">
+    <Header />
+
+    <main class="reader-main-container flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-8 transition-all duration-300">
+      {breadcrumbs && breadcrumbs.length > 0 && (
+        <div class="mb-2 sm:mb-4">
+          <Breadcrumb items={breadcrumbs} />
+        </div>
+      )}
+      <slot />
+    </main>
+
+    <QuoteCardModal client:load />
+
+    <Footer />
+
+    <!-- Sentence Bookmark Auto-Scroll & Golden Highlight Pulse -->
+    <script is:inline>
+      (() => {
+        function highlightTargetSentence() {
+          try {
+            const urlParams = new URLSearchParams(window.location.search);
+            let hlParam = urlParams.get('hl');
+            if (!hlParam && window.location.hash.includes(':~:text=')) {
+              hlParam = window.location.hash.split(':~:text=')[1];
+            }
+            if (!hlParam) return;
+            const targetText = decodeURIComponent(hlParam).trim();
+            if (targetText.length < 3) return;
+
+            const lowerTarget = targetText.toLowerCase();
+            const cleanTarget = lowerTarget.replace(/[\s\p{P}]+/gu, ' ').trim();
+
+            const candidates = document.querySelectorAll(
+              '.apparatus-translation p, .apparatus-purport p, .apparatus-shloka-deva span, .apparatus-shloka-iast, .synonym-item, article p, article span, main p, main span'
+            );
+
+            let matchEl = null;
+            for (const el of Array.from(candidates)) {
+              const elText = el.textContent ? el.textContent.toLowerCase() : '';
+              if (elText.includes(lowerTarget) || (cleanTarget && elText.replace(/[\s\p{P}]+/gu, ' ').includes(cleanTarget))) {
+                matchEl = el;
+                break;
+              }
+            }
+
+            if (matchEl) {
+              setTimeout(() => {
+                let targetMark = null;
+                try {
+                  const escaped = targetText.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+                  const regex = new RegExp(`(${escaped})`, 'i');
+                  if (regex.test(matchEl.innerHTML)) {
+                    matchEl.innerHTML = matchEl.innerHTML.replace(regex, '<mark class="sentence-target-highlight">$1</mark>');
+                    targetMark = matchEl.querySelector('.sentence-target-highlight');
+                  }
+                } catch (e) {}
+
+                const scrollTarget = targetMark || matchEl;
+                scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (!targetMark) {
+                  matchEl.classList.add('sentence-target-highlight');
+                }
+
+                setTimeout(() => {
+                  if (targetMark) {
+                    targetMark.classList.remove('sentence-target-highlight');
+                  } else {
+                    matchEl.classList.remove('sentence-target-highlight');
+                  }
+                }, 5000);
+              }, 300);
+            }
+          } catch (err) {}
+        }
+
+        window.__highlightTargetSentence = highlightTargetSentence;
+        window.addEventListener('highlight-sentence', highlightTargetSentence);
+        window.addEventListener('popstate', highlightTargetSentence);
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', highlightTargetSentence);
+        } else {
+          highlightTargetSentence();
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,357 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: Charter, "Bitstream Charter", "Source Serif 4", "Source Serif Pro", "Sitka Text", Cambria, Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source not "../../raw-data";
+@source not "../../public";
+
+/* ==========================================================================
+   Root Variables for Reader Display (Medium-style 19px default body size)
+   ========================================================================== */
+:root {
+  --reader-font-size: 19px;
+}
+
+/* ==========================================================================
+   Apparatus Visibility Rules (Vedabase.io-style Hide / Show)
+   ========================================================================== */
+html[data-hide-deva="true"] .apparatus-shloka-deva,
+body[data-hide-deva="true"] .apparatus-shloka-deva {
+  display: none !important;
+}
+
+html[data-hide-iast="true"] .apparatus-shloka-iast,
+body[data-hide-iast="true"] .apparatus-shloka-iast {
+  display: none !important;
+}
+
+/* If both Devanagari and IAST are hidden, collapse the whole shloka card */
+html[data-hide-deva="true"][data-hide-iast="true"] .apparatus-shloka-container,
+body[data-hide-deva="true"][data-hide-iast="true"] .apparatus-shloka-container {
+  display: none !important;
+}
+
+html[data-hide-synonyms="true"] .apparatus-synonyms,
+body[data-hide-synonyms="true"] .apparatus-synonyms {
+  display: none !important;
+}
+
+html[data-hide-translation="true"] .apparatus-translation,
+body[data-hide-translation="true"] .apparatus-translation {
+  display: none !important;
+}
+
+html[data-hide-purport="true"] .apparatus-purport,
+body[data-hide-purport="true"] .apparatus-purport {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Language Visibility Rules (English vs Hindi)
+   ========================================================================== */
+html:not([data-reader-lang="hi"]) .lang-content-hi,
+html:not([data-reader-lang="hi"]) .lang-text-hi,
+body:not([data-reader-lang="hi"]) .lang-content-hi,
+body:not([data-reader-lang="hi"]) .lang-text-hi {
+  display: none !important;
+}
+
+html[data-reader-lang="hi"] .lang-content-en,
+html[data-reader-lang="hi"] .lang-text-en,
+body[data-reader-lang="hi"] .lang-content-en,
+body[data-reader-lang="hi"] .lang-text-en {
+  display: none !important;
+}
+
+html[data-reader-lang="hi"] .lang-content-hi,
+body[data-reader-lang="hi"] .lang-content-hi {
+  display: block !important;
+}
+
+html[data-reader-lang="hi"] .lang-text-hi,
+body[data-reader-lang="hi"] .lang-text-hi {
+  display: inline !important;
+}
+
+/* ==========================================================================
+   Font Size Slider Scaling & Medium-Style Typography
+   ========================================================================== */
+.scalable-devanagari,
+#verse-devanagari.scalable-devanagari,
+.apparatus-shloka-deva {
+  font-family: 'Noto Serif Devanagari', Charter, 'Source Serif 4', Georgia, serif !important;
+  font-size: calc(var(--reader-font-size, 19px) * 1.35) !important;
+  line-height: 1.85 !important;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.scalable-iast,
+#verse-iast.scalable-iast,
+.apparatus-shloka-iast {
+  font-family: Charter, 'Bitstream Charter', 'Source Serif 4', 'Source Serif Pro', 'Sitka Text', Cambria, Georgia, serif !important;
+  font-size: var(--reader-font-size, 19px) !important;
+  line-height: 1.68 !important;
+  letter-spacing: -0.002em;
+}
+
+.scalable-synonyms,
+.apparatus-synonyms .scalable-synonyms {
+  font-size: calc(var(--reader-font-size, 19px) * 0.84) !important;
+  line-height: 1.65 !important;
+  letter-spacing: 0.002em;
+}
+
+.scalable-translation,
+.apparatus-translation .scalable-translation {
+  font-family: Charter, 'Bitstream Charter', 'Source Serif 4', 'Source Serif Pro', 'Sitka Text', Cambria, Georgia, serif !important;
+  font-size: calc(var(--reader-font-size, 19px) * 1.08) !important;
+  font-weight: 700 !important;
+  line-height: 1.65 !important;
+  letter-spacing: -0.003em;
+}
+
+.scalable-purport,
+.apparatus-purport .scalable-purport {
+  font-family: Charter, 'Bitstream Charter', 'Source Serif 4', 'Source Serif Pro', 'Sitka Text', Cambria, Georgia, serif !important;
+  font-size: var(--reader-font-size, 19px) !important;
+  line-height: 1.78 !important;
+  letter-spacing: -0.003em;
+}
+
+.scalable-purport p,
+.apparatus-purport p {
+  font-family: Charter, 'Bitstream Charter', 'Source Serif 4', 'Source Serif Pro', 'Sitka Text', Cambria, Georgia, serif !important;
+  font-size: var(--reader-font-size, 19px) !important;
+  line-height: 1.78 !important;
+  margin-bottom: 1.4em !important;
+  letter-spacing: -0.003em;
+  color: #242424;
+}
+
+:where(.dark, html.dark) .scalable-purport p,
+:where(.dark, html.dark) .apparatus-purport p {
+  color: #f0eee9 !important;
+}
+
+/* ==========================================================================
+   Full Width / Full Screen Mode Rules (Unboxed whole-width reading experience)
+   ========================================================================== */
+
+/* 1. Main Container & Framework: 100% Full Viewport Width */
+html[data-reader-width="full"] .reader-main-container,
+:fullscreen .reader-main-container {
+  max-width: 100% !important;
+  width: 100% !important;
+  padding-left: 1.25rem !important;
+  padding-right: 1.25rem !important;
+}
+
+@media (min-width: 768px) {
+  html[data-reader-width="full"] .reader-main-container,
+  :fullscreen .reader-main-container {
+    padding-left: 2.5rem !important;
+    padding-right: 2.5rem !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  html[data-reader-width="full"] .reader-main-container,
+  :fullscreen .reader-main-container {
+    padding-left: 4rem !important;
+    padding-right: 4rem !important;
+  }
+}
+
+/* Header & Footer also stretch to full width */
+html[data-reader-width="full"] header > div,
+:fullscreen header > div,
+html[data-reader-width="full"] footer > div,
+:fullscreen footer > div {
+  max-width: 100% !important;
+  padding-left: 1.25rem !important;
+  padding-right: 1.25rem !important;
+}
+
+@media (min-width: 768px) {
+  html[data-reader-width="full"] header > div,
+  :fullscreen header > div,
+  html[data-reader-width="full"] footer > div,
+  :fullscreen footer > div {
+    padding-left: 2.5rem !important;
+    padding-right: 2.5rem !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  html[data-reader-width="full"] header > div,
+  :fullscreen header > div,
+  html[data-reader-width="full"] footer > div,
+  :fullscreen footer > div {
+    padding-left: 4rem !important;
+    padding-right: 4rem !important;
+  }
+}
+
+html[data-reader-width="full"] .reader-apparatus,
+:fullscreen .reader-apparatus {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* 2. Unbox Shloka Display Area (No card box, border, shadow, or fixed background) */
+html[data-reader-width="full"] .apparatus-shloka-container,
+:fullscreen .apparatus-shloka-container {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-top: 1.5rem !important;
+  padding-bottom: 1.5rem !important;
+  margin-top: 1rem !important;
+  margin-bottom: 2rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+html[data-reader-width="full"] .apparatus-shloka-deva,
+:fullscreen .apparatus-shloka-deva,
+html[data-reader-width="full"] #verse-devanagari,
+:fullscreen #verse-devanagari {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+html[data-reader-width="full"] .apparatus-shloka-iast,
+:fullscreen .apparatus-shloka-iast,
+html[data-reader-width="full"] #verse-iast,
+:fullscreen #verse-iast {
+  width: 100% !important;
+  max-width: 100% !important;
+  border-top: none !important;
+}
+
+/* 3. Unbox Synonyms Area across whole width */
+html[data-reader-width="full"] .apparatus-synonyms,
+:fullscreen .apparatus-synonyms {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-top: 1.5rem !important;
+  margin-bottom: 1.5rem !important;
+}
+
+html[data-reader-width="full"] .apparatus-synonyms > div,
+:fullscreen .apparatus-synonyms > div,
+html[data-reader-width="full"] .apparatus-synonyms .scalable-synonyms,
+:fullscreen .apparatus-synonyms .scalable-synonyms {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-top: 0.25rem !important;
+  padding-bottom: 0.25rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* 4. Unbox Translation Area (Clean, spacious typography without boxes or lines) */
+html[data-reader-width="full"] .apparatus-translation,
+:fullscreen .apparatus-translation {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  border: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-top: 0.5rem !important;
+  padding-bottom: 0.5rem !important;
+  margin-top: 1.5rem !important;
+  margin-bottom: 1.5rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+html[data-reader-width="full"] .apparatus-translation .scalable-translation,
+:fullscreen .apparatus-translation .scalable-translation {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* 5. Unbox Purport Area across whole width */
+html[data-reader-width="full"] .apparatus-purport,
+:fullscreen .apparatus-purport {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-top: 1rem !important;
+  padding-bottom: 1rem !important;
+  margin-top: 2rem !important;
+  margin-bottom: 2rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+html[data-reader-width="full"] .apparatus-purport .prose,
+:fullscreen .apparatus-purport .prose,
+html[data-reader-width="full"] .apparatus-purport .scalable-purport,
+:fullscreen .apparatus-purport .scalable-purport,
+html[data-reader-width="full"] .prose,
+:fullscreen .prose {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+html[data-reader-width="full"] .apparatus-purport p,
+:fullscreen .apparatus-purport p,
+html[data-reader-width="full"] .prose p,
+:fullscreen .prose p {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+/* 6. Unbox Continuous Chapter Reading Mode (#chapter-view-all) */
+html[data-reader-width="full"] #chapter-view-all article,
+:fullscreen #chapter-view-all article {
+  background: transparent !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: 1px solid rgba(168, 162, 158, 0.3) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-bottom: 3.5rem !important;
+  margin-bottom: 3rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+html.dark[data-reader-width="full"] #chapter-view-all article,
+:fullscreen.dark #chapter-view-all article {
+  border-bottom-color: rgba(68, 64, 60, 0.6) !important;
+}
+
+html[data-reader-width="full"] #chapter-view-all .apparatus-purport details,
+:fullscreen #chapter-view-all .apparatus-purport details {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}

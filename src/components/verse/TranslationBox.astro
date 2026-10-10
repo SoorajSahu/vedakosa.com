@@ -1,0 +1,16 @@
+---
+export interface Props {
+  translation: string;
+}
+
+const { translation } = Astro.props;
+---
+
+<section class="apparatus-translation my-10 space-y-2">
+  <h2 class="text-[11px] uppercase font-sans tracking-widest text-amber-900 dark:text-amber-400 font-bold">
+    Translation
+  </h2>
+  <p class="scalable-translation text-xl sm:text-2xl text-stone-900 dark:text-stone-100 font-serif font-bold leading-relaxed">
+    {translation}
+  </p>
+</section>

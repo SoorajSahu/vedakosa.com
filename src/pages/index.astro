@@ -1,0 +1,241 @@
+---
+import ReaderLayout from '../layouts/ReaderLayout.astro';
+import BookCover from '../components/book/BookCover.astro';
+import chaptersData from '../data/chapters.json';
+
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  'name': 'VedaKosa',
+  'url': 'https://vedakosa.com',
+  'description': 'Read Bhagavad Gita, Bhagavatam & Vedic Scriptures Online with original Sanskrit shlokas, English and Hindi translations, and purports.',
+  'potentialAction': {
+    '@type': 'SearchAction',
+    'target': 'https://vedakosa.com/library?q={search_term_string}',
+    'query-input': 'required name=search_term_string'
+  }
+};
+---
+
+<ReaderLayout
+  title="VedaKosa – Read Bhagavad Gita, Bhagavatam & Vedic Scriptures Online"
+  description="Ultra-lightweight, offline-capable digital reading platform for Vedic scriptures and Indic literature with original Sanskrit shlokas, English and Hindi translations, and commentaries by Srila Prabhupada."
+  canonicalUrl="https://vedakosa.com"
+  exactTitle={true}
+  schemaData={homeSchema}
+  keywords={[
+    'vedakosa',
+    'read bhagavad gita online',
+    'bhagavad gita',
+    'srimad bhagavatam',
+    'vedic literature online',
+    'sanskrit shlokas with meaning',
+    'sanskrit shlokas with hindi meaning',
+    'prabhupada books',
+    'श्रीमद्भगवद्गीता यथारूप हिंदी'
+  ]}
+>
+  <div class="space-y-16">
+    <!-- Hero Header -->
+    <header class="text-center py-6 sm:py-10">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-700/90 text-white font-serif text-2xl font-bold shadow-sm mb-4">
+        ॐ
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight mb-3">
+        Vedic Scripture Reader
+      </h1>
+      <p class="max-w-xl mx-auto text-base sm:text-lg font-serif text-stone-600 dark:text-stone-300 leading-relaxed">
+        A quiet, distraction-free reading experience for classical Vedic literature with word-by-word Sanskrit analysis, transliteration, and commentary.
+      </p>
+
+      <!-- Quick Search / Action Trigger -->
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3 font-sans text-xs">
+        <button
+          type="button"
+          onclick="window.dispatchEvent(new CustomEvent('open-search-modal'))"
+          class="px-4 py-2.5 rounded-xl bg-white dark:bg-[#1c1917] border border-stone-200/80 dark:border-stone-800 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:border-amber-400 dark:hover:border-amber-600 transition shadow-2xs inline-flex items-center gap-2 cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-amber-700 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <span>Search verses or keywords (e.g. 2.13, soul, duty)...</span>
+          <kbd class="hidden sm:inline-block text-[10px] bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded px-1.5 py-0.5 text-stone-400 font-mono">⌘K</kbd>
+        </button>
+
+        <button
+          type="button"
+          onclick="window.dispatchEvent(new CustomEvent('open-bookmarks-modal'))"
+          class="px-4 py-2.5 rounded-xl bg-white dark:bg-[#1c1917] border border-stone-200/80 dark:border-stone-800 text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:border-amber-400 dark:hover:border-amber-600 transition shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span>Saved Bookmarks</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Library Section: Available Books -->
+    <section class="space-y-8">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-200/50 dark:border-stone-800/50">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">
+            Scripture Library
+          </h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400 font-sans mt-0.5">
+            Fully available scriptures ready for distraction-free reading
+          </p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-xs font-sans font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          1 Book Fully Available
+        </span>
+      </div>
+
+      <!-- Fully Available Book Showcase: Bhagavad-gītā As It Is -->
+      <div class="flex flex-col md:flex-row items-center md:items-start gap-8 p-6 sm:p-8 rounded-2xl bg-white/70 dark:bg-[#181614]/70 border border-stone-200/60 dark:border-stone-800/60 shadow-xs">
+        <!-- Book Cover Presentation -->
+        <a href="/library/bg/1/1" class="group block shrink-0" title="Open Bhagavad-gītā">
+          <BookCover
+            title="Bhagavad-gītā As It Is"
+            sanskritTitle="श्रीमद्भगवद्गीता यथारूप"
+            author="A.C. Bhaktivedanta Swami Prabhupāda"
+            size="md"
+          />
+        </a>
+
+        <!-- Book Details & Reading Actions -->
+        <div class="flex-1 space-y-5 text-center md:text-left">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-sans text-amber-800 dark:text-amber-400 font-medium mb-1">
+              <span class="font-serif">श्रीमद्भगवद्गीता यथारूप</span>
+              <span>&bull;</span>
+              <span>Core Vedic Scripture</span>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-stone-100 leading-tight">
+              Bhagavad-gītā As It Is
+            </h3>
+            <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 font-sans mt-1">
+              Complete translation and purport commentary by His Divine Grace A.C. Bhaktivedanta Swami Prabhupāda
+            </p>
+          </div>
+
+          <p class="text-stone-600 dark:text-stone-300 font-serif text-sm sm:text-base leading-relaxed">
+            The philosophical essence of the Vedas spoken directly by Lord Śrī Kṛṣṇa on the battlefield of Kurukṣetra. Covers the nature of consciousness, the self, karma, time, and devotional yoga.
+          </p>
+
+          <!-- Book Features List -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 py-1 font-sans text-xs text-stone-600 dark:text-stone-400">
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-stone-900/40 border border-stone-100 dark:border-stone-800/80">
+              <span class="block font-bold text-stone-900 dark:text-stone-100 text-sm">18</span>
+              <span>Chapters</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-stone-900/40 border border-stone-100 dark:border-stone-800/80">
+              <span class="block font-bold text-stone-900 dark:text-stone-100 text-sm">700</span>
+              <span>Verses</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-stone-900/40 border border-stone-100 dark:border-stone-800/80">
+              <span class="block font-bold text-stone-900 dark:text-stone-100 text-sm">Devanagari</span>
+              <span>+ IAST Script</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-stone-900/40 border border-stone-100 dark:border-stone-800/80">
+              <span class="block font-bold text-stone-900 dark:text-stone-100 text-sm">Dual Lang</span>
+              <span>English &amp; हिन्दी</span>
+            </div>
+          </div>
+
+          <!-- Direct Reading CTAs -->
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2 font-sans text-xs">
+            <a
+              href="/library/bg/1/1"
+              class="px-5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-medium transition shadow-xs inline-flex items-center gap-2"
+            >
+              <span>Start Reading</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </a>
+
+            <a
+              href="/library/bg"
+              class="px-4 py-2.5 rounded-xl bg-white dark:bg-[#201d1a] border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 font-medium hover:bg-stone-50 dark:hover:bg-stone-800 transition"
+            >
+              Browse Chapters (1–18)
+            </a>
+
+            <!-- Resume Last Read if exists -->
+            <a
+              id="home-resume-btn"
+              href="/library/bg/1/1"
+              class="hidden px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800 font-medium hover:bg-amber-100 dark:hover:bg-amber-900/60 transition inline-flex items-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="home-resume-text">Continue Reading</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table of Contents: All 18 Chapters -->
+    <section class="space-y-6">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-200/50 dark:border-stone-800/50">
+        <div>
+          <h2 class="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-stone-100">
+            Bhagavad-gītā Chapters
+          </h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400 font-sans mt-0.5">
+            Select any chapter to begin reading
+          </p>
+        </div>
+        <span class="text-xs font-sans text-stone-400">18 Chapters</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        {chaptersData.map((ch: any) => (
+          <a
+            href={`/library/bg/${ch.num}`}
+            class="p-4 rounded-xl bg-white/60 dark:bg-[#181614]/60 border border-stone-200/60 dark:border-stone-800/60 hover:border-amber-400 dark:hover:border-amber-600/60 hover:bg-amber-50/20 dark:hover:bg-amber-950/15 transition group flex flex-col justify-between"
+          >
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-sans text-stone-400 dark:text-stone-500 mb-1.5">
+                <span class="font-medium text-amber-800 dark:text-amber-400">Chapter {ch.num}</span>
+                <span>{ch.totalVerses} Verses</span>
+              </div>
+              <h3 class="text-sm font-serif font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300 leading-snug">
+                {ch.title}
+              </h3>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between text-[11px] font-sans text-stone-400 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition">
+              <span>Read Chapter &rarr;</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <!-- Client script to load last read link -->
+  <script is:inline>
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        const lastReadRaw = localStorage.getItem('vedic_last_read');
+        if (lastReadRaw) {
+          const lastRead = JSON.parse(lastReadRaw);
+          if (lastRead && lastRead.path && lastRead.ref) {
+            const btn = document.getElementById('home-resume-btn');
+            const txt = document.getElementById('home-resume-text');
+            if (btn && txt) {
+              btn.setAttribute('href', lastRead.path);
+              txt.textContent = `Continue: ${lastRead.ref}`;
+              btn.classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) {}
+    });
+  </script>
+</ReaderLayout>

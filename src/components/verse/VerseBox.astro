@@ -1,0 +1,38 @@
+---
+export interface Props {
+  devanagari: string;
+  iast: string;
+  padas?: { id: string; deva: string; iast?: string }[];
+}
+
+const { devanagari, iast, padas } = Astro.props;
+---
+
+<section class="apparatus-shloka-container space-y-4 text-center my-10 py-2">
+  <div
+    id="verse-devanagari"
+    class="apparatus-shloka-deva scalable-devanagari text-2xl sm:text-3xl font-serif font-medium text-stone-900 dark:text-amber-50 leading-loose tracking-wide"
+  >
+    {padas && padas.length > 0 ? (
+      <div>
+        {padas.map((pada, idx) => (
+          <span>
+            <span data-pada={pada.id} class="pada-text transition-colors duration-150 inline-block px-1 rounded hover:bg-amber-100/60 dark:hover:bg-amber-950/40 cursor-pointer">
+              {pada.deva}
+            </span>
+            {idx === 0 || idx === 2 ? ' ' : idx === 1 ? ' ।\n' : ' ॥\n'}
+          </span>
+        ))}
+      </div>
+    ) : (
+      <div class="whitespace-pre-line">{devanagari}</div>
+    )}
+  </div>
+
+  <div
+    id="verse-iast"
+    class="apparatus-shloka-iast scalable-iast text-base sm:text-lg font-serif text-stone-600 dark:text-stone-300 whitespace-pre-line leading-relaxed pt-2"
+  >
+    {iast}
+  </div>
+</section>

@@ -1,0 +1,90 @@
+---
+export interface Props {
+  title?: string;
+  sanskritTitle?: string;
+  author?: string;
+  coverUrl?: string;
+  size?: 'sm' | 'md' | 'lg';
+  href?: string;
+}
+
+const {
+  title = 'Bhagavad-gītā As It Is',
+  sanskritTitle = 'श्रीमद्भगवद्गीता यथारूप',
+  author = 'A.C. Bhaktivedanta Swami Prabhupāda',
+  coverUrl,
+  size = 'md',
+  href
+} = Astro.props;
+
+const sizeClasses = {
+  sm: 'w-36 h-52 sm:w-40 sm:h-56 text-xs',
+  md: 'w-48 h-72 sm:w-56 sm:h-84',
+  lg: 'w-60 h-90 sm:w-72 sm:h-104'
+}[size];
+---
+
+<div class={`group relative select-none shrink-0 ${sizeClasses}`}>
+  {coverUrl ? (
+    <div class="relative w-full h-full rounded-r-xl rounded-l-xs overflow-hidden shadow-xl group-hover:shadow-2xl transition-all duration-300 group-hover:-translate-y-1 bg-stone-900 border border-amber-900/40">
+      <img
+        src={coverUrl}
+        alt={title}
+        class="w-full h-full object-cover"
+        loading="lazy"
+      />
+      <div class="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/40 via-black/10 to-transparent"></div>
+    </div>
+  ) : (
+    <div
+      class="relative w-full h-full rounded-r-xl rounded-l-xs overflow-hidden shadow-xl group-hover:shadow-2xl transition-all duration-300 group-hover:-translate-y-1.5 flex flex-col justify-between p-4 sm:p-5 bg-gradient-to-br from-[#7a1b1b] via-[#5a1414] to-[#2a0808] border-t border-r border-b border-amber-500/40 border-l-2 border-l-[#1a0505]"
+      style="box-shadow: 4px 6px 20px -2px rgba(0, 0, 0, 0.4), inset 2px 0 3px rgba(255, 255, 255, 0.15);"
+    >
+      <!-- Book Spine Depth Ridge -->
+      <div class="absolute inset-y-0 left-0 w-3.5 bg-gradient-to-r from-black/50 via-black/20 to-transparent pointer-events-none"></div>
+      <div class="absolute inset-y-0 left-3 w-px bg-amber-400/20 pointer-events-none"></div>
+
+      <!-- Golden Foil Ornamental Inner Border -->
+      <div class="absolute inset-2 sm:inset-3 rounded border border-amber-400/50 pointer-events-none">
+        <div class="absolute top-1 left-1 w-2 h-2 border-t-2 border-l-2 border-amber-300/80"></div>
+        <div class="absolute top-1 right-1 w-2 h-2 border-t-2 border-r-2 border-amber-300/80"></div>
+        <div class="absolute bottom-1 left-1 w-2 h-2 border-b-2 border-l-2 border-amber-300/80"></div>
+        <div class="absolute bottom-1 right-1 w-2 h-2 border-b-2 border-r-2 border-amber-300/80"></div>
+      </div>
+
+      <!-- Top Emblem / Sanskrit Header -->
+      <div class="relative z-10 text-center pt-2">
+        <div class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 font-serif text-lg font-bold shadow-xs mb-1">
+          ॐ
+        </div>
+        <div class="font-serif text-[11px] sm:text-xs text-amber-200/90 tracking-widest uppercase font-medium">
+          Original Sanskrit &bull; With Purports
+        </div>
+      </div>
+
+      <!-- Center Title Area -->
+      <div class="relative z-10 text-center my-auto py-2 space-y-1.5">
+        <div class="font-serif text-sm sm:text-base text-amber-300 tracking-wide font-medium leading-tight">
+          {sanskritTitle}
+        </div>
+        <h3 class="font-serif text-base sm:text-xl font-bold text-white tracking-wider uppercase drop-shadow-sm leading-tight">
+          {title}
+        </h3>
+        <div class="w-12 h-0.5 bg-amber-400/60 mx-auto my-1"></div>
+        <div class="text-[10px] sm:text-[11px] text-amber-200/80 uppercase tracking-widest font-sans">
+          Complete Edition
+        </div>
+      </div>
+
+      <!-- Bottom Author / Seal -->
+      <div class="relative z-10 text-center pb-1">
+        <div class="text-[9px] sm:text-[10px] uppercase font-sans text-amber-300/80 tracking-wider">
+          Translation &amp; Commentary by
+        </div>
+        <div class="text-[10px] sm:text-xs font-serif text-white font-medium line-clamp-1 mt-0.5">
+          {author}
+        </div>
+      </div>
+    </div>
+  )}
+</div>

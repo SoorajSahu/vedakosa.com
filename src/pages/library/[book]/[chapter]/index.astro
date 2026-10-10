@@ -1,0 +1,359 @@
+---
+import ReaderLayout from '../../../../layouts/ReaderLayout.astro';
+import chaptersData from '../../../../data/chapters.json';
+import versesData from '../../../../data/verses.json';
+import VerseActions from '../../../../components/islands/VerseActions.svelte';
+import { isImportantVerse } from '../../../../lib/important-verses';
+
+export async function getStaticPaths() {
+  return chaptersData.map((ch: any) => {
+    const chapterVerses = versesData.filter((v: any) => v.bookSlug === 'bg' && String(v.chapterNum) === String(ch.num));
+    return {
+      params: { book: 'bg', chapter: String(ch.num) },
+      props: {
+        bookSlug: 'bg',
+        bookTitle: 'Bhagavad-gītā As It Is',
+        chapterNum: ch.num,
+        chapterTitle: ch.title,
+        verses: ch.verses || [],
+        chapterVerses
+      }
+    };
+  });
+}
+
+const { bookSlug, bookTitle, chapterNum, chapterTitle, summary, verses = [], chapterVerses = [] } = Astro.props;
+
+const bookTitleClean = bookSlug === 'bg'
+  ? 'Bhagavad Gita'
+  : bookSlug === 'sb'
+  ? 'Srimad Bhagavatam'
+  : bookSlug === 'iso'
+  ? 'Sri Isopanisad'
+  : (bookTitle ? bookTitle.replace(/ As It Is/gi, '').trim() : 'Bhagavad Gita');
+
+const seoChapterTitle = `${bookTitleClean} Chapter ${chapterNum}: ${chapterTitle} – All Verses Online | VedaKosa`;
+const seoDescription = summary
+  ? `Read ${bookTitleClean} Chapter ${chapterNum}: ${chapterTitle} on VedaKosa. ${summary}`
+  : `Read all verses of ${bookTitleClean} Chapter ${chapterNum}: ${chapterTitle} on VedaKosa with original Sanskrit shlokas, English and Hindi translations, word-by-word synonyms, and purports.`;
+
+const chapterSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Chapter',
+  name: `${bookTitleClean} Chapter ${chapterNum}: ${chapterTitle}`,
+  description: seoDescription,
+  url: `https://vedakosa.com/library/${bookSlug}/${chapterNum}`,
+  isPartOf: {
+    '@type': 'Book',
+    name: bookTitleClean,
+    url: `https://vedakosa.com/library/${bookSlug}`
+  },
+  breadcrumb: {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://vedakosa.com'
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Library',
+        item: 'https://vedakosa.com/library'
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: bookTitleClean,
+        item: `https://vedakosa.com/library/${bookSlug}`
+      },
+      {
+        '@type': 'ListItem',
+        position: 4,
+        name: `Chapter ${chapterNum}`,
+        item: `https://vedakosa.com/library/${bookSlug}/${chapterNum}`
+      }
+    ]
+  }
+};
+
+const breadcrumbs = [
+  { label: 'Library', href: '/library' },
+  { label: bookTitle, shortLabel: bookSlug.toUpperCase(), href: `/library/${bookSlug}` },
+  { label: `Ch ${chapterNum}` }
+];
+---
+
+<ReaderLayout
+  title={seoChapterTitle}
+  description={seoDescription}
+  canonicalUrl={`https://vedakosa.com/library/${bookSlug}/${chapterNum}`}
+  exactTitle={true}
+  schemaData={chapterSchema}
+  breadcrumbs={breadcrumbs}
+  keywords={[
+    'vedakosa',
+    `${bookTitleClean} Chapter ${chapterNum}`,
+    `${bookTitleClean} Chapter ${chapterNum} ${chapterTitle}`,
+    `${bookSlug} chapter ${chapterNum}`,
+    'bhagavad gita all verses online',
+    'sanskrit shlokas with hindi meaning'
+  ]}
+>
+  <div class="space-y-10">
+    <!-- Chapter Header -->
+    <header class="pb-6 border-b border-stone-200/50 dark:border-stone-800/50">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-xs uppercase font-sans tracking-widest text-amber-800 dark:text-amber-400 font-semibold mb-1">
+            {bookTitle} &bull; Ch {chapterNum}
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-serif font-bold text-stone-900 dark:text-stone-100 mb-2 leading-tight">
+            {chapterTitle}
+          </h1>
+          <p class="text-xs text-stone-500 dark:text-stone-400 font-sans">
+            {chapterVerses.length || verses.length} Verses &bull; Complete Canonical Chapter
+          </p>
+        </div>
+
+      </div>
+
+      {summary && (
+        <p class="text-stone-600 dark:text-stone-300 font-serif text-base sm:text-lg leading-relaxed mt-4 italic">
+          {summary}
+        </p>
+      )}
+    </header>
+
+    <!-- View Mode Switcher: Verse Grid vs All Verses Continuous Reader -->
+    <section>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-8 gap-3 border-b border-stone-200/40 dark:border-stone-800/40">
+        <div class="flex items-center gap-1.5 p-1 bg-stone-100/80 dark:bg-stone-800/60 rounded-xl text-xs font-sans w-fit">
+          <button
+            id="tab-grid"
+            type="button"
+            class="tab-btn px-3.5 py-1.5 rounded-lg font-medium transition bg-white dark:bg-[#1f1d1a] text-stone-900 dark:text-stone-100 shadow-2xs cursor-pointer flex items-center gap-1.5"
+            onclick="switchChapterView('grid')"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span>Verse Grid</span>
+          </button>
+          <button
+            id="tab-all"
+            type="button"
+            class="tab-btn px-3.5 py-1.5 rounded-lg font-medium transition text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 cursor-pointer flex items-center gap-1.5"
+            onclick="switchChapterView('all')"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            <span>Continuous Reader ({chapterVerses.length || verses.length})</span>
+          </button>
+        </div>
+
+        <span id="view-mode-hint" class="text-xs text-stone-400 font-sans">
+          Select any verse to open the dedicated reader
+        </span>
+      </div>
+
+      <!-- VIEW 1: Clean, Spacious Verse Grid -->
+      <div id="chapter-view-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2.5">
+        {verses.map((v: string) => {
+          const isImp = isImportantVerse(bookSlug, chapterNum, v);
+          return (
+            <a
+              href={`/library/${bookSlug}/${chapterNum}/${v}`}
+              class={`relative p-3 rounded-xl border text-center transition flex flex-col items-center justify-center font-sans ${
+                isImp
+                  ? 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700/80 text-amber-950 dark:text-amber-200 hover:border-amber-500 shadow-2xs'
+                  : 'bg-white/60 dark:bg-[#181614]/60 border-stone-200/70 dark:border-stone-800/70 text-stone-700 dark:text-stone-300 hover:border-amber-500 hover:bg-amber-50/40 dark:hover:bg-amber-950/20'
+              }`}
+              title={isImp ? 'Important Shloka • Key canonical verse' : undefined}
+            >
+              <div class="flex items-center gap-1">
+                <span class="text-[10px] text-stone-400 dark:text-stone-500 uppercase tracking-wider">BG</span>
+                {isImp && (
+                  <span class="text-[10px] text-amber-500" title="Important Shloka">★</span>
+                )}
+              </div>
+              <span class="text-sm font-semibold text-stone-900 dark:text-stone-100">{chapterNum}.{v}</span>
+            </a>
+          );
+        })}
+      </div>
+
+      <!-- VIEW 2: All Verses Continuous Mode (Distraction-Free) -->
+      <div id="chapter-view-all" class="space-y-16 hidden">
+        {chapterVerses.map((verse: any) => {
+          const cleanIast = verse.iast ? verse.iast.replace(/\/\*[\s\S]*?\*\//g, '').trim() : '';
+          const isImp = isImportantVerse(bookSlug, chapterNum, verse.unit);
+          return (
+            <article id={`verse-${verse.unit}`} class="pb-14 border-b border-stone-200/40 dark:border-stone-800/40 space-y-6">
+              <!-- Verse Header Bar -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-stone-200/40 dark:border-stone-800/40">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-serif font-bold text-base text-amber-900 dark:text-amber-300">
+                    Bhagavad-gītā {chapterNum}.{verse.unit}
+                  </span>
+                  <span class="text-xs text-stone-400 font-sans">&bull; {verse.label}</span>
+                  {isImp && (
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-sans font-medium bg-amber-100 dark:bg-amber-950/80 text-amber-950 dark:text-amber-200 border border-amber-300 dark:border-amber-700/80" title="Important Shloka">
+                      <span class="text-amber-500">★</span> Important Shloka
+                    </span>
+                  )}
+                </div>
+                <div class="flex items-center gap-2 self-start sm:self-auto">
+                  <VerseActions
+                    client:load
+                    bookSlug={bookSlug}
+                    chapterNum={chapterNum}
+                    unit={verse.unit}
+                    ref={`Bhagavad-gītā ${chapterNum}.${verse.unit}`}
+                    title={verse.label}
+                    translation={verse.translation || ''}
+                    devanagari={verse.devanagari || ''}
+                    path={`/library/${bookSlug}/${chapterNum}/${verse.unit}`}
+                  />
+                  <a
+                    href={`/library/${bookSlug}/${chapterNum}/${verse.unit}`}
+                    class="text-xs font-sans text-amber-800 dark:text-amber-400 hover:underline flex items-center gap-0.5 font-medium ml-1"
+                  >
+                    <span>Full Reader</span>
+                    <span>&rarr;</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Shloka Display Area (Clean, Unboxed) -->
+              <div class="text-center space-y-3 py-4">
+                <div class="font-serif text-xl sm:text-2xl font-medium text-stone-900 dark:text-amber-50 whitespace-pre-line leading-loose">
+                  {verse.devanagari}
+                </div>
+                {cleanIast && (
+                  <div class="font-serif text-base sm:text-lg text-stone-600 dark:text-stone-300 whitespace-pre-line leading-relaxed pt-2">
+                    {cleanIast}
+                  </div>
+                )}
+              </div>
+
+              <!-- Word-for-Word Synonyms (Clean, Unboxed) -->
+              {verse.synonyms && verse.synonyms.length > 0 && (
+                <div class="space-y-1.5 text-xs sm:text-sm font-sans leading-relaxed text-stone-700 dark:text-stone-300">
+                  <span class="uppercase tracking-widest text-[10px] font-bold text-stone-400 dark:text-stone-500 block mb-1">
+                    Synonyms
+                  </span>
+                  {verse.synonyms.map((s: any, idx: number) => {
+                    const def = s.definition || s.def || '';
+                    return (
+                      <span class="inline">
+                        <strong class="font-semibold text-stone-900 dark:text-stone-100 font-serif">{s.word}</strong>
+                        {def ? <span> &mdash; {def}</span> : ''}{idx < verse.synonyms.length - 1 ? '; ' : '.'}{' '}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+
+              <!-- Translation (Clean, Dignified Serif) -->
+              {(verse.translation || verse.translationHi) && (
+                <div class="space-y-2 pt-2">
+                  <span class="uppercase tracking-widest text-[10px] font-bold text-amber-900 dark:text-amber-400 block">
+                    <span class="lang-text-en">Translation</span>
+                    <span class="lang-text-hi">अनुवाद</span>
+                  </span>
+                  {verse.translation && (
+                    <p class="lang-content-en font-serif text-stone-900 dark:text-stone-100 font-bold leading-relaxed text-lg sm:text-xl">
+                      {verse.translation}
+                    </p>
+                  )}
+                  {verse.translationHi && (
+                    <p class="lang-content-hi font-serif text-stone-900 dark:text-stone-100 font-bold leading-relaxed text-lg sm:text-xl">
+                      {verse.translationHi}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <!-- Purport Commentary (Clean, Unboxed, Visible by default) -->
+              {(verse.purport || verse.purportHi) && (
+                <div class="apparatus-purport pt-3 space-y-2">
+                  <div class="text-[11px] uppercase tracking-wider font-bold text-amber-900 dark:text-amber-400 font-sans">
+                    <span class="lang-text-en">Purport</span>
+                    <span class="lang-text-hi">तात्पर्य</span>
+                  </div>
+                  {verse.purport && (
+                    <div
+                      class="lang-content-en prose prose-stone dark:prose-invert max-w-none font-serif text-stone-800 dark:text-stone-200 leading-relaxed text-base sm:text-lg select-text space-y-4"
+                      set:html={verse.purport}
+                    />
+                  )}
+                  {verse.purportHi && (
+                    <div
+                      class="lang-content-hi prose prose-stone dark:prose-invert max-w-none font-serif text-stone-800 dark:text-stone-200 leading-relaxed text-base sm:text-lg select-text space-y-4"
+                      set:html={verse.purportHi}
+                    />
+                  )}
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- Bottom Navigation Footer -->
+    <div class="flex justify-between items-center border-t border-stone-200/50 dark:border-stone-800/50 pt-6 font-sans text-xs">
+      <a href={`/library/${bookSlug}`} class="text-amber-800 dark:text-amber-400 hover:underline">
+        &larr; Back to Chapter Directory
+      </a>
+      <a href={`/library/${bookSlug}/${chapterNum}/${verses[0] || '1'}`} class="font-medium text-amber-800 dark:text-amber-400 hover:underline">
+        Start Reading Chapter {chapterNum} (Verse 1) &rarr;
+      </a>
+    </div>
+  </div>
+
+  <!-- Client-side View Mode Switcher Script -->
+  <script is:inline>
+    function switchChapterView(mode) {
+      const gridEl = document.getElementById('chapter-view-grid');
+      const allEl = document.getElementById('chapter-view-all');
+      const tabGrid = document.getElementById('tab-grid');
+      const tabAll = document.getElementById('tab-all');
+      const hintEl = document.getElementById('view-mode-hint');
+      if (!gridEl || !allEl || !tabGrid || !tabAll) return;
+
+      if (mode === 'all') {
+        gridEl.classList.add('hidden');
+        allEl.classList.remove('hidden');
+        tabAll.className = 'tab-btn px-3.5 py-1.5 rounded-lg font-medium transition bg-white dark:bg-[#1f1d1a] text-stone-900 dark:text-stone-100 shadow-2xs cursor-pointer flex items-center gap-1.5';
+        tabGrid.className = 'tab-btn px-3.5 py-1.5 rounded-lg font-medium transition text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 cursor-pointer flex items-center gap-1.5';
+        if (hintEl) hintEl.textContent = 'Showing all verses in continuous reading mode';
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('view', 'all');
+          window.history.replaceState({}, '', url.toString());
+        } catch (e) {}
+      } else {
+        allEl.classList.add('hidden');
+        gridEl.classList.remove('hidden');
+        tabGrid.className = 'tab-btn px-3.5 py-1.5 rounded-lg font-medium transition bg-white dark:bg-[#1f1d1a] text-stone-900 dark:text-stone-100 shadow-2xs cursor-pointer flex items-center gap-1.5';
+        tabAll.className = 'tab-btn px-3.5 py-1.5 rounded-lg font-medium transition text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 cursor-pointer flex items-center gap-1.5';
+        if (hintEl) hintEl.textContent = 'Select any verse to open the dedicated reader';
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('view');
+          window.history.replaceState({}, '', url.toString());
+        } catch (e) {}
+      }
+    }
+
+    (() => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('view') === 'all' || window.location.hash === '#all' || window.location.hash === '#all-verses') {
+          switchChapterView('all');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</ReaderLayout>

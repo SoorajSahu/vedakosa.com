@@ -1,0 +1,110 @@
+---
+import ReaderLayout from '../layouts/ReaderLayout.astro';
+
+const breadcrumbs = [
+  { label: '404 — Page Not Found' }
+];
+
+const popularVerses = [
+  { ref: 'BG 2.13', title: "Transmigration of the Soul", path: '/en/library/bg/2/13' },
+  { ref: 'BG 2.20', title: 'The Eternal Nature of the Self', path: '/en/library/bg/2/20' },
+  { ref: 'BG 2.47', title: 'Action Without Attachment to Fruits', path: '/en/library/bg/2/47' },
+  { ref: 'BG 9.26', title: 'Patram Pushpam Phalam Toyam', path: '/en/library/bg/2/13' },
+  { ref: 'BG 18.66', title: 'Sarva-Dharman Parityajya (Surrender)', path: '/en/library/bg/18/66' },
+];
+---
+
+<ReaderLayout
+  title="Page Not Found (404)"
+  description="The requested page could not be found on VedaKosa. Explore our canonical Vedic scripture library or search for specific verses."
+  canonicalUrl="https://vedakosa.com/404"
+  noindex={true}
+  breadcrumbs={breadcrumbs}
+>
+  <div class="max-w-3xl mx-auto py-8 sm:py-16 text-center space-y-10">
+    <!-- Emblem & 404 Badge -->
+    <div class="inline-flex flex-col items-center justify-center">
+      <div class="w-16 h-16 rounded-2xl bg-amber-700/90 text-white flex items-center justify-center font-serif text-3xl font-bold shadow-sm mb-4">
+        ॐ
+      </div>
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-sans font-semibold tracking-widest uppercase bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800">
+        404 &bull; Page Not Found
+      </span>
+    </div>
+
+    <!-- Sanskrit Contemplation Shloka -->
+    <div class="p-6 sm:p-8 rounded-2xl bg-white/70 dark:bg-[#181614]/70 border border-stone-200/60 dark:border-stone-800/60 shadow-xs space-y-3">
+      <p class="font-serif text-xl sm:text-2xl font-medium text-stone-900 dark:text-amber-50 leading-relaxed">
+        न हि ज्ञानेन सदृशं पवित्रमिह विद्यते ।<br />
+        तत्स्वयं योगसंसिद्धः कालेनात्मनि विन्दति ॥
+      </p>
+      <p class="font-serif italic text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+        "In this world, there is nothing so sublime and pure as transcendental knowledge." &mdash; Bhagavad-gītā 4.38
+      </p>
+    </div>
+
+    <!-- Error Message -->
+    <div class="space-y-3">
+      <h1 class="text-2xl sm:text-4xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight">
+        पृष्ठं न प्राप्तम् &bull; The Page You Are Looking For Does Not Exist
+      </h1>
+      <p class="max-w-xl mx-auto text-sm sm:text-base font-serif text-stone-600 dark:text-stone-300 leading-relaxed">
+        The scripture chapter, verse, or resource you requested may have been relocated, or the URL might contain a typo. Use the search tool below or explore our canonical library.
+      </p>
+    </div>
+
+    <!-- Quick Search Action -->
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <button
+        type="button"
+        onclick="window.dispatchEvent(new CustomEvent('open-search-modal'))"
+        class="px-5 py-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-sans text-xs sm:text-sm font-medium shadow-xs inline-flex items-center gap-2 cursor-pointer transition"
+      >
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <span>Search Verses or Topics</span>
+        <kbd class="hidden sm:inline-block text-[10px] bg-amber-800/80 rounded px-1.5 py-0.5 font-mono">⌘K</kbd>
+      </button>
+
+      <a
+        href="/library"
+        class="px-5 py-3 rounded-xl bg-white dark:bg-[#1c1917] border border-stone-300 dark:border-stone-700 text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 font-sans text-xs sm:text-sm font-medium transition shadow-2xs"
+      >
+        Open Scripture Library &rarr;
+      </a>
+
+      <a
+        href="/"
+        class="px-5 py-3 rounded-xl bg-transparent hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-400 font-sans text-xs sm:text-sm transition"
+      >
+        Return to Home
+      </a>
+    </div>
+
+    <!-- Suggested Canonical Verses -->
+    <div class="pt-8 border-t border-stone-200/50 dark:border-stone-800/50 text-left space-y-4">
+      <h2 class="text-xs uppercase font-sans tracking-widest text-amber-900 dark:text-amber-400 font-bold text-center sm:text-left">
+        Popular Canonical Verses
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {popularVerses.map((v) => (
+          <a
+            href={v.path}
+            class="p-3.5 rounded-xl bg-white/50 dark:bg-stone-900/40 border border-stone-200/60 dark:border-stone-800/60 hover:border-amber-400 dark:hover:border-amber-600 transition flex items-center justify-between group"
+          >
+            <div>
+              <span class="font-serif font-bold text-amber-800 dark:text-amber-400 text-sm group-hover:underline">
+                {v.ref}
+              </span>
+              <p class="text-xs text-stone-500 dark:text-stone-400 font-sans mt-0.5">
+                {v.title}
+              </p>
+            </div>
+            <span class="text-stone-400 group-hover:text-amber-700 transition">&rarr;</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</ReaderLayout>

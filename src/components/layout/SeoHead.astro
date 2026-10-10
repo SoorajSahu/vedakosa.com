@@ -1,0 +1,73 @@
+---
+export interface Props {
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  lang?: 'en' | 'hi';
+  alternateUrls?: { en: string; hi: string };
+  schemaData?: Record<string, any>;
+  ogType?: 'website' | 'article' | 'book';
+  keywords?: string[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalUrl,
+  lang = 'en',
+  alternateUrls,
+  schemaData,
+  ogType = 'website',
+  keywords = [
+    'vedakosa',
+    'bhagavad gita online',
+    'srimad bhagavatam',
+    'vedic literature online',
+    'sanskrit shlokas with meaning',
+    'prabhupada books',
+    'श्रीमद्भगवद्गीता यथारूप हिंदी'
+  ],
+  noindex = false
+} = Astro.props;
+
+const siteUrl = 'https://vedakosa.com';
+const ogImage = `${siteUrl}/images/vedakosa-og-banner.png`;
+---
+
+<!-- Core Metadata -->
+<title set:html={title} />
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta name="keywords" content={keywords.join(', ')} />
+<link rel="canonical" href={canonicalUrl} />
+
+<!-- Multilingual Alternates -->
+{alternateUrls && (
+  <>
+    <link rel="alternate" hreflang="en" href={alternateUrls.en} />
+    <link rel="alternate" hreflang="hi" href={alternateUrls.hi} />
+    <link rel="alternate" hreflang="x-default" href={alternateUrls.en} />
+  </>
+)}
+
+<!-- OpenGraph / Facebook -->
+<meta property="og:site_name" content="VedaKosa" />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:locale" content={lang === 'hi' ? 'hi_IN' : 'en_US'} />
+
+<!-- Twitter Cards -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalUrl} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<!-- Structured JSON-LD Schema -->
+{schemaData && (
+  <script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
+)}

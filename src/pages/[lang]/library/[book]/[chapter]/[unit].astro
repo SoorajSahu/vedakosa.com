@@ -1,0 +1,473 @@
+---
+import ReaderLayout from '../../../../../layouts/ReaderLayout.astro';
+import VerseActions from '../../../../../components/islands/VerseActions.svelte';
+import { isImportantVerse } from '../../../../../lib/important-verses';
+import versesData from '../../../../../data/verses.json';
+
+export async function getStaticPaths() {
+  const languages = ['en', 'hi'];
+  const paths: any[] = [];
+
+  for (const lang of languages) {
+    for (const v of (versesData as any[])) {
+      paths.push({
+        params: {
+          lang,
+          book: v.bookSlug,
+          chapter: String(v.chapterNum),
+          unit: String(v.unit)
+        },
+        props: {
+          ...v,
+          lang
+        }
+      });
+    }
+  }
+
+  return paths;
+}
+
+const {
+  lang = 'en',
+  label,
+  bookSlug,
+  chapterNum,
+  unit,
+  bookTitle,
+  chapterTitle,
+  devanagari,
+  iast,
+  padas,
+  synonyms,
+  translation,
+  purport,
+  translationHi,
+  purportHi,
+  synonymsHi,
+  prevUnit,
+  nextUnit
+} = Astro.props;
+
+const isHindi = lang === 'hi';
+
+function toDevanagariDigits(val: string | number): string {
+  const digits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+  return String(val).replace(/[0-9]/g, (d) => digits[parseInt(d, 10)]);
+}
+
+// Canonical Book Titles per SEO Spec
+const bookTitleEn = bookSlug === 'bg'
+  ? 'Bhagavad Gita'
+  : bookSlug === 'sb'
+  ? 'Srimad Bhagavatam'
+  : bookSlug === 'iso'
+  ? 'Sri Isopanisad'
+  : (bookTitle ? bookTitle.replace(/ As It Is/gi, '').trim() : 'Bhagavad Gita');
+
+const bookTitleHi = bookSlug === 'bg'
+  ? 'श्रीमद्भगवद्गीता'
+  : bookSlug === 'sb'
+  ? 'श्रीमद्भागवतम्'
+  : bookSlug === 'iso'
+  ? 'श्री ईशोपनिषद्'
+  : 'श्रीमद्भगवद्गीता';
+
+// Clean text lines
+const cleanIast = iast ? iast.replace(/\/\*[\s\S]*?\*\//g, '').trim() : '';
+
+const rawDevaLines = devanagari
+  ? devanagari
+      .split('\n')
+      .map((l: string) => l.trim())
+      .filter((l: string) => l.length > 0)
+  : [];
+
+const rawIastLines = cleanIast
+  ? cleanIast
+      .split('\n')
+      .map((l: string) => l.trim())
+      .filter((l: string) => l.length > 0)
+  : [];
+
+const firstDevaHemistich = rawDevaLines[0] || '';
+const firstIastHemistich = rawIastLines[0] || '';
+
+// 1. Title Tag Formula
+// English: "{Book Title} {Chapter}.{Verse} – Sanskrit Shloka, Synonyms & Purport | VedaKosa"
+// Hindi:   "{Hindi Book Title} {Chapter}.{Verse} – संस्कृत श्लोक, शब्दार्थ और तात्पर्य | VedaKosa"
+const pageTitle = isHindi
+  ? `${bookTitleHi} ${toDevanagariDigits(chapterNum)}.${toDevanagariDigits(unit)} – संस्कृत श्लोक, शब्दार्थ और तात्पर्य | VedaKosa`
+  : `${bookTitleEn} ${chapterNum}.${unit} – Sanskrit Shloka, Synonyms & Purport | VedaKosa`;
+
+// 2. Dynamic Meta Description Formula
+// English: "Read {Book Title} Chapter {Chapter}, Verse {Verse} on VedaKosa. Original Devanagari Sanskrit text, IAST transliteration, word-for-word synonyms, translation, and complete purport by Srila Prabhupada."
+// Hindi:   "वेदाकोश पर {Hindi Book Title} अध्याय {Chapter}, श्लोक {Verse} का मूल संस्कृत श्लोक, शब्दार्थ, सरल हिंदी अनुवाद और श्रील प्रभुपाद का प्रामाणिक तात्पर्य पढ़ें।"
+const metaDescription = isHindi
+  ? `वेदाकोश पर ${bookTitleHi} अध्याय ${toDevanagariDigits(chapterNum)}, श्लोक ${toDevanagariDigits(unit)} का मूल संस्कृत श्लोक, शब्दार्थ, सरल हिंदी अनुवाद और श्रील प्रभुपाद का प्रामाणिक तात्पर्य पढ़ें।`
+  : `Read ${bookTitleEn} Chapter ${chapterNum}, Verse ${unit} on VedaKosa. Original Devanagari Sanskrit text, IAST transliteration, word-for-word synonyms, translation, and complete purport by Srila Prabhupada.`;
+
+// 3. Multilingual Canonical & Hreflang Alternates
+const canonicalUrl = `https://vedakosa.com/${lang}/library/${bookSlug}/${chapterNum}/${unit}`;
+const alternateUrls = {
+  en: `https://vedakosa.com/en/library/${bookSlug}/${chapterNum}/${unit}`,
+  hi: `https://vedakosa.com/hi/library/${bookSlug}/${chapterNum}/${unit}`
+};
+
+// 4. Dynamic Programmatic Keywords
+const pageKeywords = isHindi
+  ? [
+      'vedakosa',
+      `${bookTitleHi} ${toDevanagariDigits(chapterNum)}.${toDevanagariDigits(unit)}`,
+      `${bookTitleHi} अध्याय ${toDevanagariDigits(chapterNum)} श्लोक ${toDevanagariDigits(unit)}`,
+      `${bookTitleHi} अध्याय ${chapterNum} श्लोक ${unit}`,
+      `${bookSlug} ${chapterNum}.${unit}`,
+      firstDevaHemistich,
+      firstIastHemistich,
+      `${firstDevaHemistich} अर्थ`,
+      'श्रीमद्भगवद्गीता यथारूप हिंदी',
+      'bhagavad gita shlok hindi anuvad tatparya',
+      'संस्कृत श्लोक हिंदी अनुवाद',
+      'prabhupada books hindi'
+    ].filter(Boolean)
+  : [
+      'vedakosa',
+      `${bookSlug} ${chapterNum}.${unit}`,
+      `${bookTitleEn} ${chapterNum}.${unit}`,
+      `${bookTitleEn} chapter ${chapterNum} verse ${unit}`,
+      `${bookSlug} ${chapterNum}.${unit} purports by prabhupada`,
+      `${bookSlug} ${chapterNum}.${unit} purport`,
+      firstIastHemistich,
+      firstDevaHemistich,
+      `${firstIastHemistich} shloka meaning`,
+      'bhagavad gita online',
+      'srimad bhagavatam',
+      'sanskrit shlokas with meaning',
+      'prabhupada books'
+    ].filter(Boolean);
+
+// 5. JSON-LD Schema
+const schemaData = {
+  '@context': 'https://schema.org',
+  '@type': 'Chapter',
+  name: isHindi
+    ? `${bookTitleHi} ${toDevanagariDigits(chapterNum)}.${toDevanagariDigits(unit)} – ${firstDevaHemistich}`
+    : `${bookTitleEn} ${chapterNum}.${unit} – ${firstDevaHemistich}`,
+  isPartOf: {
+    '@type': 'Book',
+    name: isHindi ? bookTitleHi : bookTitleEn,
+    url: `https://vedakosa.com/${lang}/library/${bookSlug}`
+  },
+  inLanguage: ['sa', 'en', 'hi'],
+  text: devanagari || '',
+  url: canonicalUrl,
+  breadcrumb: {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: isHindi ? 'होम' : 'Home',
+        item: 'https://vedakosa.com'
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: isHindi ? 'लाइब्रेरी' : 'Library',
+        item: 'https://vedakosa.com/library'
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: isHindi ? bookTitleHi : bookTitleEn,
+        item: `https://vedakosa.com/${lang}/library/${bookSlug}`
+      },
+      {
+        '@type': 'ListItem',
+        position: 4,
+        name: isHindi ? `अध्याय ${toDevanagariDigits(chapterNum)}` : `Chapter ${chapterNum}`,
+        item: `https://vedakosa.com/${lang}/library/${bookSlug}/${chapterNum}`
+      },
+      {
+        '@type': 'ListItem',
+        position: 5,
+        name: isHindi ? `श्लोक ${toDevanagariDigits(unit)}` : `Verse ${unit}`,
+        item: canonicalUrl
+      }
+    ]
+  }
+};
+
+const breadcrumbs = [
+  { label: isHindi ? 'लाइब्रेरी' : 'Library', href: '/library' },
+  { label: isHindi ? bookTitleHi : bookTitle, shortLabel: bookSlug.toUpperCase(), href: `/library/${bookSlug}` },
+  { label: isHindi ? `अध्याय ${toDevanagariDigits(chapterNum)}` : `Ch ${chapterNum}`, href: `/library/${bookSlug}/${chapterNum}` },
+  { label: isHindi ? `श्लोक ${toDevanagariDigits(unit)}` : label, isUnit: true }
+];
+
+const basePadas = (padas && padas.length > 0) ? padas : rawDevaLines.map((line: string, idx: number) => ({
+  id: `pada-${String.fromCharCode(97 + idx)}`,
+  deva: line
+}));
+
+const computedPadas = basePadas.map((p: any, idx: number) => {
+  let padaIast = '';
+  if (basePadas.length === 2 && rawIastLines.length === 4) {
+    padaIast = idx === 0 ? `${rawIastLines[0]} ${rawIastLines[1]}` : `${rawIastLines[2]} ${rawIastLines[3]}`;
+  } else if (basePadas.length === 3 && rawIastLines.length >= 5) {
+    padaIast = idx === 0 ? rawIastLines[0] : idx === 1 ? `${rawIastLines[1]} ${rawIastLines[2]}` : rawIastLines.slice(3).join(' ');
+  } else {
+    padaIast = rawIastLines[idx] || '';
+  }
+  return {
+    ...p,
+    iast: padaIast
+  };
+});
+
+const currentPath = `/${lang}/library/${bookSlug}/${chapterNum}/${unit}`;
+const fullRef = `${bookTitle} ${chapterNum}.${unit}`;
+
+function formatNavUnit(u: any): string {
+  if (!u) return '';
+  if (u.path) {
+    const parts = u.path.split('/').filter(Boolean);
+    const ch = parts[2];
+    const unitPart = parts[3];
+    if (ch && unitPart) return `${ch}.${unitPart}`;
+  }
+  if (u.label) {
+    const m = u.label.match(/(?:Ch(?:apter)?\s*)?(\d+)\s*(?:TEXT|Verse|Unit)?\s*(\d+)/i);
+    if (m) return `${m[1]}.${m[2]}`;
+  }
+  return u.label || '';
+}
+
+const prevLabel = formatNavUnit(prevUnit);
+const nextLabel = formatNavUnit(nextUnit);
+const prevNavPath = prevUnit?.path ? `/${lang}${prevUnit.path}` : '';
+const nextNavPath = nextUnit?.path ? `/${lang}${nextUnit.path}` : '';
+
+const isImportant = isImportantVerse(bookSlug, chapterNum, unit);
+---
+
+<ReaderLayout
+  title={pageTitle}
+  description={metaDescription}
+  canonicalUrl={canonicalUrl}
+  lang={lang as 'en' | 'hi'}
+  alternateUrls={alternateUrls}
+  schemaData={schemaData}
+  ogType="book"
+  keywords={pageKeywords}
+  exactTitle={true}
+  breadcrumbs={breadcrumbs}
+>
+  <article class="reader-apparatus space-y-8 sm:space-y-10">
+    <!-- Verse Header with Actions & Switchers -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-stone-200/50 dark:border-stone-800/50 pb-4 sm:pb-5 gap-3 sm:gap-4">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap mb-1">
+          <span class="text-xs uppercase font-sans tracking-widest text-amber-800 dark:text-amber-400 font-semibold">
+            {isHindi ? bookTitleHi : bookTitle} &bull; {isHindi ? `अध्याय ${toDevanagariDigits(chapterNum)}` : `Ch ${chapterNum}`}
+          </span>
+          {isImportant && (
+            <div
+              tabindex="0"
+              role="button"
+              class="group relative inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-sans font-medium bg-amber-100 dark:bg-amber-950/80 text-amber-950 dark:text-amber-200 border border-amber-300 dark:border-amber-700/80 shadow-2xs cursor-help select-none"
+              title="Important Shloka • Foundational canonical verse"
+            >
+              <svg class="w-3.5 h-3.5 text-amber-500 fill-amber-500" viewBox="0 0 24 24">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+              <span class="font-semibold">{isHindi ? 'महत्वपूर्ण श्लोक' : 'Important Shloka'}</span>
+              <!-- Tooltip on hover / focus / click -->
+              <div class="absolute left-0 top-full mt-1.5 hidden group-hover:flex group-focus:flex z-40 w-64 p-2.5 rounded-xl bg-stone-900/95 dark:bg-stone-100/95 text-stone-100 dark:text-stone-900 text-xs shadow-xl backdrop-blur-xs flex-col gap-1 border border-amber-500/40 pointer-events-none animate-in fade-in zoom-in-95 duration-100">
+                <span class="font-serif font-bold text-amber-400 dark:text-amber-700 flex items-center gap-1">
+                  ✨ Key Canonical Shloka
+                </span>
+                <span class="text-[11px] leading-relaxed text-stone-300 dark:text-stone-700 font-sans">
+                  This verse is recognized as one of the essential, foundational shlokas of the Bhagavad-gītā.
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100 font-serif">
+          {isHindi ? `श्लोक ${toDevanagariDigits(unit)}` : label}
+        </h1>
+        <p class="text-xs text-stone-500 dark:text-stone-400 font-sans mt-0.5">{chapterTitle}</p>
+      </div>
+
+      <!-- Toolbar: Verse Actions (Bookmark, Star, Share) -->
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <VerseActions
+          client:load
+          bookSlug={bookSlug}
+          chapterNum={chapterNum}
+          unit={unit}
+          ref={fullRef}
+          title={label}
+          translation={translation || ''}
+          devanagari={devanagari || ''}
+          path={currentPath}
+        />
+      </div>
+    </header>
+
+    <!-- Shloka Display Area (Distraction-Free, Spacious Typography) -->
+    <section class="apparatus-shloka-container space-y-4 text-center my-10 py-2">
+      <div id="verse-devanagari" data-original-deva={devanagari} class="apparatus-shloka-deva scalable-devanagari text-2xl sm:text-3xl font-medium text-stone-900 dark:text-amber-50 leading-loose">
+        {computedPadas && computedPadas.length > 0 ? (
+          <div class="space-y-2">
+            {computedPadas.map((pada: any) => (
+              <div>
+                <span
+                  id={pada.id}
+                  data-pada={pada.id}
+                  data-original-deva={pada.deva}
+                  title="Click to recite this line"
+                  class="pada-text transition-all duration-200 inline-block px-2 py-0.5 rounded hover:bg-amber-100/60 dark:hover:bg-amber-950/40 cursor-pointer"
+                >
+                  {pada.deva}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div class="whitespace-pre-line">{devanagari}</div>
+        )}
+      </div>
+
+      <div id="verse-iast" class="apparatus-shloka-iast scalable-iast text-base sm:text-lg text-stone-600 dark:text-stone-300 whitespace-pre-line leading-relaxed font-serif pt-3">
+        {cleanIast}
+      </div>
+    </section>
+
+    <!-- Word-for-word Synonyms (Clean Unboxed Gloss) -->
+    {synonyms && synonyms.length > 0 && (
+      <section class="apparatus-synonyms my-8 space-y-2">
+        <h2 class="text-[11px] uppercase font-sans tracking-widest text-stone-400 dark:text-stone-500 font-bold flex items-center gap-2">
+          <span class="lang-text-en">Synonyms</span>
+          <span class="lang-text-hi">शब्दार्थ</span>
+          <span class="text-[10px] text-stone-400 font-normal">
+            <span class="lang-text-en">&bull; Word-for-Word Analysis</span>
+            <span class="lang-text-hi">&bull; प्रत्येक शब्द का अर्थ</span>
+          </span>
+        </h2>
+        <div class="lang-content-en scalable-synonyms text-sm sm:text-[15px] text-stone-700 dark:text-stone-300 leading-relaxed font-sans">
+          {synonyms.map((s: any, idx: number) => {
+            const definition = s.definition || s.def || '';
+            return (
+              <span class="synonym-item inline" data-word-idx={idx}>
+                <strong class="font-semibold text-stone-900 dark:text-stone-100 font-serif">{s.word}</strong>
+                {definition ? <span class="text-stone-600 dark:text-stone-300"> &mdash; {definition}</span> : ''}{idx < synonyms.length - 1 ? '; ' : '.'}{' '}
+              </span>
+            );
+          })}
+        </div>
+        {synonymsHi && synonymsHi.length > 0 && (
+          <div class="lang-content-hi scalable-synonyms text-sm sm:text-[15px] text-stone-700 dark:text-stone-300 leading-relaxed font-sans">
+            {synonymsHi.map((s: any, idx: number) => {
+              const definition = s.def || s.definition || '';
+              return (
+                <span class="synonym-item inline" data-word-idx={idx}>
+                  <strong class="font-semibold text-stone-900 dark:text-stone-100 font-serif">{s.word}</strong>
+                  {definition ? <span class="text-stone-600 dark:text-stone-300"> &mdash; {definition}</span> : ''}{idx < synonymsHi.length - 1 ? '; ' : '.'}{' '}
+                </span>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    )}
+
+    <!-- Translation (Dignified Book Serif Typography) -->
+    {(translation || translationHi) && (
+      <section class="apparatus-translation my-10 space-y-2">
+        <h2 class="text-[11px] uppercase font-sans tracking-widest text-amber-900 dark:text-amber-400 font-bold">
+          <span class="lang-text-en">Translation</span>
+          <span class="lang-text-hi">अनुवाद</span>
+        </h2>
+        {translation && (
+          <p class="lang-content-en scalable-translation text-xl sm:text-2xl text-stone-900 dark:text-stone-100 font-serif font-bold leading-relaxed">
+            {translation}
+          </p>
+        )}
+        {translationHi && (
+          <p class="lang-content-hi scalable-translation text-xl sm:text-2xl text-stone-900 dark:text-stone-100 font-serif font-bold leading-relaxed">
+            {translationHi}
+          </p>
+        )}
+      </section>
+    )}
+
+    <!-- Purport Body (Spacious Book Essay Typography) -->
+    {(purport || purportHi) && (
+      <section class="apparatus-purport my-12 space-y-4">
+        <h2 class="text-[11px] uppercase font-sans tracking-widest text-amber-900 dark:text-amber-400 font-bold pb-2 border-b border-stone-200/40 dark:border-stone-800/40">
+          <span class="lang-text-en">Purport</span>
+          <span class="lang-text-hi">तात्पर्य</span>
+        </h2>
+        {purport && (
+          <div
+            class="lang-content-en scalable-purport prose prose-stone dark:prose-invert max-w-none text-base sm:text-lg leading-relaxed space-y-5 font-serif text-stone-800 dark:text-stone-200"
+            set:html={purport}
+          />
+        )}
+        {purportHi && (
+          <div
+            class="lang-content-hi scalable-purport prose prose-stone dark:prose-invert max-w-none text-base sm:text-lg leading-relaxed space-y-5 font-serif text-stone-800 dark:text-stone-200"
+            set:html={purportHi}
+          />
+        )}
+      </section>
+    )}
+
+    <!-- Previous / Next Navigation with Clean Icons -->
+    <footer class="flex flex-wrap justify-between items-center border-t border-stone-200/50 dark:border-stone-800/50 pt-6 sm:pt-8 mt-12 sm:mt-16 font-sans text-xs gap-4">
+      {prevUnit ? (
+        <a
+          href={prevNavPath || prevUnit.path}
+          class="inline-flex items-center gap-1.5 text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 font-medium px-3 py-2 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition group cursor-pointer"
+          title={`Previous: ${prevLabel}`}
+        >
+          <svg class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          <span class="font-serif font-bold text-sm tracking-wide">{prevLabel}</span>
+        </a>
+      ) : (
+        <div />
+      )}
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a
+          href={`/library/${bookSlug}/${chapterNum}`}
+          class="text-stone-500 hover:text-stone-900 dark:hover:text-stone-200 transition"
+        >
+          {isHindi ? `अध्याय ${toDevanagariDigits(chapterNum)}` : `Ch ${chapterNum}`} Grid
+        </a>
+        <span class="text-stone-300 dark:text-stone-700">&bull;</span>
+        <a
+          href={`/library/${bookSlug}/${chapterNum}?view=all#verse-${unit}`}
+          class="text-amber-800 dark:text-amber-400 hover:underline font-medium"
+        >
+          {isHindi ? 'अखंड पठन' : 'Continuous Mode'}
+        </a>
+      </div>
+
+      {nextUnit ? (
+        <a
+          href={nextNavPath || nextUnit.path}
+          class="inline-flex items-center gap-1.5 text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 font-medium px-3 py-2 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition group cursor-pointer"
+          title={`Next: ${nextLabel}`}
+        >
+          <span class="font-serif font-bold text-sm tracking-wide">{nextLabel}</span>
+          <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+      ) : (
+        <div />
+      )}
+    </footer>
+  </article>
+</ReaderLayout>

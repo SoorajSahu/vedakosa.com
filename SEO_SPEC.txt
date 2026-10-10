@@ -1,0 +1,64 @@
+================================================================================
+SEO & DISCOVERABILITY ENGINE SPECIFICATION - VEDAKOSA.COM
+================================================================================
+Domain: https://vedakosa.com
+Architecture: Astro (Static SSR/SSG) + Svelte Islands + SQLite/OPFS + @astrojs/sitemap
+Status: Implemented & Verified
+
+1. OBJECTIVE & DISCOVERABILITY ENGINE
+--------------------------------------------------------------------------------
+Programmatic SEO architecture capturing:
+- High-Volume Generic Keywords: "read bhagavad gita online", "srimad bhagavatam canto wise", "sanskrit shlokas with hindi meaning"
+- Programmatic Long-Tail Queries: "bhagavad gita chapter 2 verse 13", "bg 2.13 purports by prabhupada", Sanskrit hemistich lookups
+- Multi-Lingual Hindi Intent Queries: "श्रीमद्भगवद्गीता यथारूप हिंदी", "bhagavad gita shlok hindi anuvad tatparya"
+- Schema.org Rich Answers: Chapter/Book entities, BreadcrumbList, WebSite search action for Google Answer Boxes.
+
+2. CORE SEO RULES & FORMULAS
+--------------------------------------------------------------------------------
+A. Title Tag Template:
+- English Verse:
+  "{Book Title} {Chapter}.{Verse} – Sanskrit Shloka, Synonyms & Purport | VedaKosa"
+  Example: "Bhagavad Gita 2.13 – Sanskrit Shloka, Synonyms & Purport | VedaKosa"
+- Hindi Verse:
+  "{Hindi Book Title} {Chapter}.{Verse} – संस्कृत श्लोक, शब्दार्थ और तात्पर्य | VedaKosa"
+  Example: "श्रीमद्भगवद्गीता २.१३ – संस्कृत श्लोक, शब्दार्थ और तात्पर्य | VedaKosa"
+- Chapter Overview:
+  "{Book Title} Chapter {Chapter}: {Chapter Title} – All Verses Online | VedaKosa"
+- Canonical Home:
+  "VedaKosa – Read Bhagavad Gita, Bhagavatam & Vedic Scriptures Online"
+
+B. Dynamic Meta Description Formula:
+- English Verse:
+  "Read {Book Title} Chapter {Chapter}, Verse {Verse} on VedaKosa. Original Devanagari Sanskrit text, IAST transliteration, word-for-word synonyms, translation, and complete purport by Srila Prabhupada."
+- Hindi Verse:
+  "वेदाकोश पर {Hindi Book Title} अध्याय {Chapter}, श्लोक {Verse} का मूल संस्कृत श्लोक, शब्दार्थ, सरल हिंदी अनुवाद और श्रील प्रभुपाद का प्रामाणिक तात्पर्य पढ़ें।"
+
+C. Multilingual Canonical & Hreflang Tags:
+Every reader page renders bi-directional hreflang alternates:
+- <link rel="canonical" href="https://vedakosa.com/[lang]/library/[book]/[chapter]/[unit]" />
+- <link rel="alternate" hreflang="en" href="https://vedakosa.com/en/library/[book]/[chapter]/[unit]" />
+- <link rel="alternate" hreflang="hi" href="https://vedakosa.com/hi/library/[book]/[chapter]/[unit]" />
+- <link rel="alternate" hreflang="x-default" href="https://vedakosa.com/en/library/[book]/[chapter]/[unit]" />
+
+3. STRUCTURED DATA (JSON-LD)
+--------------------------------------------------------------------------------
+- Type: Schema.org "Chapter"
+- Properties:
+  - "@type": "Chapter"
+  - "name": Verse label and first Sanskrit hemistich
+  - "isPartOf": Parent Book entity (e.g. Bhagavad Gita / श्रीमद्भगवद्गीता)
+  - "inLanguage": ["sa", "en", "hi"]
+  - "text": Full Devanagari Sanskrit verse text
+  - "breadcrumb": BreadcrumbList with 5 levels:
+      1. Home
+      2. Library
+      3. [Book]
+      4. Chapter [X]
+      5. Verse [Y]
+
+4. TECHNICAL SEO INFRASTRUCTURE
+--------------------------------------------------------------------------------
+- Sitemap: @astrojs/sitemap configured in astro.config.mjs with i18n locales (en, hi) and defaultLocale (en), excluding /offline.
+- Robots.txt: public/robots.txt allowing all user-agents, disallowing /offline and /api/, and pointing to https://vedakosa.com/sitemap-index.xml.
+- Reusable Component: src/components/layout/SeoHead.astro managing title, description, keywords, canonical, alternates, OpenGraph, Twitter card, and JSON-LD scripts.
+================================================================================

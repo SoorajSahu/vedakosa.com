@@ -1,0 +1,81 @@
+---
+import ReaderLayout from '../layouts/ReaderLayout.astro';
+
+const breadcrumbs = [
+  { label: '500 — Server Error' }
+];
+---
+
+<ReaderLayout
+  title="Server Error (500)"
+  description="An unexpected error occurred while processing your request on VedaKosa. Please reload or browse the offline-ready scripture library."
+  canonicalUrl="https://vedakosa.com/500"
+  noindex={true}
+  breadcrumbs={breadcrumbs}
+>
+  <div class="max-w-2xl mx-auto py-8 sm:py-16 text-center space-y-10">
+    <!-- Emblem & 500 Badge -->
+    <div class="inline-flex flex-col items-center justify-center">
+      <div class="w-16 h-16 rounded-2xl bg-amber-800/90 text-white flex items-center justify-center font-serif text-3xl font-bold shadow-sm mb-4">
+        ॐ
+      </div>
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-sans font-semibold tracking-widest uppercase bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-200 border border-rose-300 dark:border-rose-800">
+        500 &bull; Internal Server Error
+      </span>
+    </div>
+
+    <!-- Sanskrit Peace Shloka -->
+    <div class="p-6 sm:p-8 rounded-2xl bg-white/70 dark:bg-[#181614]/70 border border-stone-200/60 dark:border-stone-800/60 shadow-xs space-y-3">
+      <p class="font-serif text-xl sm:text-2xl font-medium text-stone-900 dark:text-amber-50 leading-relaxed">
+        सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः ।<br />
+        सर्वे भद्राणि पश्यन्तु मा कश्चिद्दुःखभाग्भवेत् ॥
+      </p>
+      <p class="font-serif italic text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+        "May all beings be peaceful and free from affliction." &mdash; Vedic Shanti Mantra
+      </p>
+    </div>
+
+    <!-- Error Message -->
+    <div class="space-y-3">
+      <h1 class="text-2xl sm:text-4xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight">
+        आन्तरिक-दोषः &bull; Something Went Wrong
+      </h1>
+      <p class="max-w-xl mx-auto text-sm sm:text-base font-serif text-stone-600 dark:text-stone-300 leading-relaxed">
+        An unexpected error occurred while handling this request. Because VedaKosa is designed with an offline-first architecture, your saved books and cached scriptures remain fully accessible.
+      </p>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <button
+        type="button"
+        onclick="window.location.reload()"
+        class="px-5 py-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-sans text-xs sm:text-sm font-medium shadow-xs inline-flex items-center gap-2 cursor-pointer transition"
+      >
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>Reload Page</span>
+      </button>
+
+      <a
+        href="/library"
+        class="px-5 py-3 rounded-xl bg-white dark:bg-[#1c1917] border border-stone-300 dark:border-stone-700 text-stone-800 dark:text-stone-200 hover:text-amber-800 dark:hover:text-amber-300 font-sans text-xs sm:text-sm font-medium transition shadow-2xs"
+      >
+        Open Scripture Library &rarr;
+      </a>
+
+      <a
+        href="/offline"
+        class="px-5 py-3 rounded-xl bg-transparent hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-400 font-sans text-xs sm:text-sm transition"
+      >
+        Offline Reading Status
+      </a>
+    </div>
+
+    <!-- Helpful Offline Tip -->
+    <div class="pt-6 border-t border-stone-200/50 dark:border-stone-800/50 text-xs text-stone-500 dark:text-stone-400 font-sans">
+      <p>Tip: If you are experiencing network issues, you can continue reading offline with OPFS storage.</p>
+    </div>
+  </div>
+</ReaderLayout>
