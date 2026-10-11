@@ -1,0 +1,155 @@
+---
+import ReaderLayout from '../layouts/ReaderLayout.astro';
+
+const breadcrumbs = [
+  { label: 'Privacy Policy' }
+];
+
+const privacySchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Privacy Policy - VedaKosa',
+  description: 'Privacy Policy for VedaKosa (vedakosa.com). Explaining our commitment to zero tracking, offline storage privacy, and data security.',
+  url: 'https://vedakosa.com/privacy',
+  breadcrumb: {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://vedakosa.com'
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Privacy Policy',
+        item: 'https://vedakosa.com/privacy'
+      }
+    ]
+  }
+};
+---
+
+<ReaderLayout
+  title="Privacy Policy – Data Protection & Offline Security"
+  description="Privacy Policy for VedaKosa (vedakosa.com). Learn how we protect your privacy with zero ad trackers, private offline storage, and complete transparency."
+  canonicalUrl="https://vedakosa.com/privacy"
+  schemaData={privacySchema}
+  breadcrumbs={breadcrumbs}
+  keywords={[
+    'vedakosa privacy policy',
+    'vedakosa privacy',
+    'vedic books data privacy',
+    'offline reader privacy'
+  ]}
+>
+  <article class="max-w-3xl mx-auto py-6 sm:py-12 space-y-10 font-sans">
+    <!-- Header -->
+    <header class="border-b border-stone-200/60 dark:border-stone-800/60 pb-8 text-center sm:text-left">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 text-xs font-sans font-medium mb-4">
+        <span>🔒</span>
+        <span>Privacy-First Philosophy</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight leading-tight">
+        Privacy Policy
+      </h1>
+      <p class="mt-3 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+        Effective &amp; Last Updated: October 2026 &bull; Domain: <a href="https://vedakosa.com" class="text-amber-800 dark:text-amber-400 hover:underline">vedakosa.com</a>
+      </p>
+    </header>
+
+    <!-- Summary Box -->
+    <div class="p-6 rounded-2xl bg-amber-50/70 dark:bg-stone-900/60 border border-amber-200/70 dark:border-amber-800/60 space-y-2">
+      <h2 class="font-serif font-bold text-stone-900 dark:text-stone-100 text-base">
+        Summary of Our Commitment
+      </h2>
+      <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed font-serif">
+        At VedaKosa, we believe that spiritual study and sacred contemplation require utmost sanctity. We do not track your reading habits, we do not require account registration, we do not sell your data, and we do not serve behavioral advertisements.
+      </p>
+    </div>
+
+    <!-- Section 1 -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-serif font-bold text-stone-900 dark:text-stone-100">
+        1. Information We Do NOT Collect
+      </h2>
+      <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+        Unlike conventional commercial websites, VedaKosa is built without intrusive analytics or marketing pixels:
+      </p>
+      <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm text-stone-600 dark:text-stone-300 pl-2">
+        <li>We do not record which shlokas or purports you read.</li>
+        <li>We do not require user account registration, passwords, or personal profiles.</li>
+        <li>We do not embed third-party tracking pixels (such as Facebook Pixel or ad trackers).</li>
+        <li>We do not monetize your personal reading habits in any manner.</li>
+      </ul>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-serif font-bold text-stone-900 dark:text-stone-100">
+        2. Local Storage and In-Browser Data
+      </h2>
+      <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+        To provide a personalized, comfortable reading experience across reading sessions, VedaKosa saves small preference flags directly in your browser’s local storage (<code class="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded text-amber-800 dark:text-amber-400">localStorage</code>):
+      </p>
+      <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm text-stone-600 dark:text-stone-300 pl-2">
+        <li><strong>Theme Preference:</strong> Light vs Dark mode preference.</li>
+        <li><strong>Reader Typography:</strong> Your chosen font size and full-width layout setting.</li>
+        <li><strong>Apparatus Visibility:</strong> Your preferences for showing/hiding Devanagari, IAST, synonyms, and translations.</li>
+        <li><strong>Language Selection:</strong> English vs Hindi content display toggle.</li>
+        <li><strong>Bookmarks &amp; Starred Quotes:</strong> Saved verse references and note highlights.</li>
+      </ul>
+      <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+        <strong>Important:</strong> All of this data resides exclusively inside your personal device. It is never uploaded or synchronized to remote servers unless you explicitly choose to export it.
+      </p>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-serif font-bold text-stone-900 dark:text-stone-100">
+        3. Offline Storage &amp; Service Workers
+      </h2>
+      <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+        VedaKosa utilizes Progressive Web App (PWA) technologies, specifically Workbox Service Workers and the Origin Private File System (OPFS):
+      </p>
+      <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm text-stone-600 dark:text-stone-300 pl-2">
+        <li><strong>Cache Storage:</strong> Static HTML pages, typography fonts, and icons are cached locally on your device to enable reading when disconnected from the internet.</li>
+        <li><strong>OPFS Database:</strong> SQLite databases downloaded for instant offline search are isolated in your browser’s private sandbox and are completely inaccessible to other domains.</li>
+      </ul>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-serif font-bold text-stone-900 dark:text-stone-100">
+        4. Technical Server Logs
+      </h2>
+      <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+        When accessing <code class="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded text-amber-800 dark:text-amber-400">vedakosa.com</code>, standard technical server logs (such as IP address, user-agent string, and timestamp) are processed temporarily by our hosting infrastructure purely to mitigate DDoS attacks, verify system stability, and diagnose technical errors. These logs are automatically rotated and purged.
+      </p>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-serif font-bold text-stone-900 dark:text-stone-100">
+        5. Your Rights &amp; Clearing Your Data
+      </h2>
+      <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+        Because your reading bookmarks and settings are stored locally in your browser, you have absolute control over your data at all times. You can delete all VedaKosa data at any time by clearing your browser cookies and site data for <code class="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded text-amber-800 dark:text-amber-400">vedakosa.com</code>, or via our <a href="/offline" class="text-amber-800 dark:text-amber-400 hover:underline">Offline Manager</a>.
+      </p>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-serif font-bold text-stone-900 dark:text-stone-100">
+        6. Contact for Privacy Inquiries
+      </h2>
+      <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+        If you have any questions or concerns regarding our privacy standards, please contact us at:
+      </p>
+      <p class="text-xs sm:text-sm text-stone-700 dark:text-stone-300">
+        <strong>Email:</strong> <a href="mailto:privacy@vedakosa.com" class="text-amber-800 dark:text-amber-400 hover:underline">privacy@vedakosa.com</a> or <a href="mailto:contact@vedakosa.com" class="text-amber-800 dark:text-amber-400 hover:underline">contact@vedakosa.com</a>
+      </p>
+    </section>
+  </article>
+</ReaderLayout>

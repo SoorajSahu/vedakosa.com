@@ -1,52 +1,115 @@
 ---
 ---
 
-<footer class="border-t border-stone-200/50 dark:border-stone-800/50 bg-[#f9f7f2]/60 dark:bg-[#100f0e]/60 py-10 mt-20 text-stone-500 dark:text-stone-400 font-sans text-xs transition-colors">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6">
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-6 pb-6 border-b border-stone-200/40 dark:border-stone-800/40">
-      <!-- App Identity -->
-      <div class="flex items-center gap-3">
-        <div class="w-7 h-7 rounded-lg bg-amber-700/90 text-white flex items-center justify-center font-serif text-sm font-bold">
-          ॐ
-        </div>
-        <div>
-          <span class="font-serif font-bold text-stone-900 dark:text-stone-200 text-sm">
-            VedaKosa
-          </span>
-          <span class="text-[11px] text-stone-400 dark:text-stone-500 ml-1.5 font-sans">
-            vedakosa.com &bull; Distraction-Free Vedic Scripture Reader
-          </span>
-        </div>
+<footer class="border-t border-stone-200/60 dark:border-stone-800/60 bg-[#f9f7f2]/80 dark:bg-[#100f0e]/80 py-12 mt-20 text-stone-500 dark:text-stone-400 font-sans text-xs transition-colors">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
+    <!-- Top Grid: Brand & Navigation Columns -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-stone-200/50 dark:border-stone-800/50">
+      <!-- Col 1: Identity -->
+      <div class="md:col-span-1 space-y-3">
+        <a href="/" class="flex items-center gap-2.5 group">
+          <div class="w-8 h-8 rounded-lg bg-amber-700 text-white flex items-center justify-center font-serif text-base font-bold shadow-xs group-hover:bg-amber-800 transition">
+            ॐ
+          </div>
+          <div class="flex flex-col">
+            <span class="font-serif font-bold text-stone-900 dark:text-stone-100 text-base leading-tight">
+              VedaKosa
+            </span>
+            <span class="text-[10px] uppercase font-sans tracking-widest text-stone-400 dark:text-stone-500 font-medium">
+              vedakosa.com
+            </span>
+          </div>
+        </a>
+        <p class="text-[11px] leading-relaxed text-stone-500 dark:text-stone-400 font-sans">
+          Ultra-lightweight, distraction-free reading sanctuary for classical Vedic scriptures with Sanskrit shlokas, English &amp; Hindi translations, and purports.
+        </p>
       </div>
 
-      <!-- Quick Nav Links -->
-      <div class="flex items-center gap-6 text-xs">
-        <a href="/" class="hover:text-amber-800 dark:hover:text-amber-300 transition">
-          Home
-        </a>
-        <a href="/library" class="hover:text-amber-800 dark:hover:text-amber-300 transition">
-          Library
-        </a>
-        <a href="/library/bg" class="hover:text-amber-800 dark:hover:text-amber-300 transition">
-          Bhagavad-gītā (18 Chapters)
-        </a>
-        <button
-          type="button"
-          onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
-          class="hover:text-amber-800 dark:hover:text-amber-300 transition flex items-center gap-1 cursor-pointer"
-        >
-          <span>Top</span>
-          <span>&uarr;</span>
-        </button>
+      <!-- Col 2: Scriptures -->
+      <div class="space-y-2.5">
+        <h3 class="text-[11px] uppercase tracking-wider font-bold text-amber-900 dark:text-amber-400">
+          Scripture Library
+        </h3>
+        <ul class="space-y-2 text-xs">
+          <li>
+            <a href="/" class="hover:text-amber-800 dark:hover:text-amber-300 transition">
+              Home
+            </a>
+          </li>
+          <li>
+            <a href="/library" class="hover:text-amber-800 dark:hover:text-amber-300 transition">
+              Complete Library
+            </a>
+          </li>
+          <li>
+            <a href="/library/bg" class="hover:text-amber-800 dark:hover:text-amber-300 transition">
+              Bhagavad-gītā (18 Ch)
+            </a>
+          </li>
+          <li>
+            <a href="/offline" class="hover:text-amber-800 dark:hover:text-amber-300 transition">
+              Offline Storage Status
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Col 3: Platform -->
+      <div class="space-y-2.5">
+        <h3 class="text-[11px] uppercase tracking-wider font-bold text-amber-900 dark:text-amber-400">
+          About VedaKosa
+        </h3>
+        <ul class="space-y-2 text-xs">
+          <li>
+            <a href="/about" class="hover:text-amber-800 dark:hover:text-amber-300 transition font-medium">
+              About Us &amp; Mission
+            </a>
+          </li>
+          <li>
+            <a href="/contact" class="hover:text-amber-800 dark:hover:text-amber-300 transition font-medium">
+              Contact Us &amp; Support
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Col 4: Legal & Policies -->
+      <div class="space-y-2.5">
+        <h3 class="text-[11px] uppercase tracking-wider font-bold text-amber-900 dark:text-amber-400">
+          Policies &amp; Legal
+        </h3>
+        <ul class="space-y-2 text-xs">
+          <li>
+            <a href="/privacy" class="hover:text-amber-800 dark:hover:text-amber-300 transition font-medium">
+              Privacy Policy
+            </a>
+          </li>
+          <li>
+            <a href="/terms" class="hover:text-amber-800 dark:hover:text-amber-300 transition font-medium">
+              Terms &amp; Conditions
+            </a>
+          </li>
+          <li class="pt-2">
+            <button
+              type="button"
+              onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+              class="hover:text-amber-800 dark:hover:text-amber-300 transition inline-flex items-center gap-1 cursor-pointer font-medium text-stone-600 dark:text-stone-300"
+            >
+              <span>Back to Top</span>
+              <span>&uarr;</span>
+            </button>
+          </li>
+        </ul>
       </div>
     </div>
 
-    <!-- Quiet Bottom Credits -->
-    <div class="mt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-400 dark:text-stone-500 gap-2">
-      <p>Bhagavad-gītā As It Is &bull; Complete Edition with Transliteration &amp; Purports</p>
+    <!-- Bottom Bar -->
+    <div class="flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-400 dark:text-stone-500 gap-3 text-center sm:text-left">
+      <p>
+        &copy; {new Date().getFullYear()} VedaKosa (<a href="https://vedakosa.com" class="hover:underline text-amber-800 dark:text-amber-400">vedakosa.com</a>) &bull; Free, Open &amp; Non-Commercial Scripture Study
+      </p>
       <p class="font-serif italic text-amber-900/60 dark:text-amber-400/60">
-        सर्वधर्मान्परित्यज्य मामेकं शरणं व्रज । 
-        अहं त्वां सर्वपापेभ्यो मोक्षयिष्यामि मा शुचः ॥
+        सर्वधर्मान्परित्यज्य मामेकं शरणं व्रज । अहं त्वां सर्वपापेभ्यो मोक्षयिष्यामि मा शुचः ॥
       </p>
     </div>
   </div>

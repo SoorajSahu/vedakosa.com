@@ -69,47 +69,42 @@
     }, 2500);
   }
 
-  // Word-wrapping utility for HTML Canvas
-  function wrapText(
+  // Word-wrapping utility to calculate wrapped lines for HTML Canvas
+  function getWrappedLines(
     ctx: CanvasRenderingContext2D,
     text: string,
-    x: number,
-    y: number,
-    maxWidth: number,
-    lineHeight: number
-  ): number {
+    maxWidth: number
+  ): string[] {
     const paragraphs = text.split('\n');
-    let currentY = y;
+    const lines: string[] = [];
 
     for (let p = 0; p < paragraphs.length; p++) {
       const paragraph = paragraphs[p].trim();
       if (!paragraph) {
-        currentY += lineHeight * 0.6;
+        if (lines.length > 0 && p < paragraphs.length - 1) {
+          lines.push('');
+        }
         continue;
       }
 
-      const words = paragraph.split(' ');
+      const words = paragraph.split(/\s+/);
       let line = '';
 
       for (let n = 0; n < words.length; n++) {
-        const testLine = line + (line ? ' ' : '') + words[n];
+        const testLine = line ? `${line} ${words[n]}` : words[n];
         const metrics = ctx.measureText(testLine);
-        const testWidth = metrics.width;
-
-        if (testWidth > maxWidth && n > 0) {
-          ctx.fillText(line, x, currentY);
+        if (metrics.width > maxWidth && n > 0) {
+          lines.push(line);
           line = words[n];
-          currentY += lineHeight;
         } else {
           line = testLine;
         }
       }
       if (line) {
-        ctx.fillText(line, x, currentY);
-        currentY += lineHeight;
+        lines.push(line);
       }
     }
-    return currentY;
+    return lines;
   }
 
   function renderCanvas() {
@@ -195,8 +190,9 @@
     ctx.fillText('✦', innerPad, height - innerPad);
     ctx.fillText('✦', width - innerPad, height - innerPad);
 
-    // 3. Header Emblem: Om & VedicBooks
+    // 3. Header Emblem: Om & VedaKosa
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.font = '36px "Noto Serif", Georgia, serif';
     ctx.fillStyle = refColor;
     ctx.fillText('ॐ', width / 2, padding + 54);
@@ -215,47 +211,52 @@
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // 4. Scripture Reference
-    ctx.font = 'bold 36px "Noto Serif", Georgia, serif';
-    ctx.fillStyle = refColor;
-    const refY = padding + 175;
-    ctx.fillText(scriptureRef.toUpperCase(), width / 2, refY);
+    // Available vertical bounds between header and footer
+    const topLimit = padding + 140;
+    const footerY = height - padding - 70;
+    const bottomLimit = footerY - 55;
+    const availableHeight = bottomLimit - topLimit;
 
-    let startContentY = refY + 45;
+    // Pre-calculate line wrapping & heights to achieve vertical centering of selected text
+    const maxTextWidth = width - 240;
 
-    // 5. Optional Sanskrit Devanagari Shloka
-    if (showSanskrit && sanskritText && sanskritText.trim().length > 0) {
-      ctx.font = '28px "Noto Sans Devanagari", "Mangal", "Sanskrit Text", serif';
-      ctx.fillStyle = sanskritColor;
-      const cleanDeva = sanskritText.replace(/\n\s*\n+/g, '\n').trim();
-      const devaY = wrapText(ctx, cleanDeva, width / 2, startContentY + 20, width - 220, 44);
-      startContentY = devaY + 25;
-
-      // Small ornamental separator
-      ctx.font = '16px serif';
-      ctx.fillStyle = frameAccent;
-      ctx.fillText('—  ❖  —', width / 2, startContentY);
-      startContentY += 35;
+    // 1. Scripture Reference
+    const hasRef = !!scriptureRef && scriptureRef.trim().length > 0;
+    const refFontSize = 32;
+    const refLineHeight = 40;
+    let refLines: string[] = [];
+    if (hasRef) {
+      ctx.font = `bold ${refFontSize}px "Noto Serif", Georgia, serif`;
+      refLines = getWrappedLines(ctx, scriptureRef.toUpperCase(), maxTextWidth);
     }
+    const refHeight = refLines.length > 0 ? (refLines.length * refLineHeight + 14) : 0;
 
-    // 6. Large Quote Mark
-    ctx.font = 'bold 96px Georgia, serif';
-    ctx.fillStyle = quoteMarkColor;
-    ctx.globalAlpha = 0.85;
-    ctx.fillText('“', width / 2, startContentY + 30);
-    ctx.globalAlpha = 1.0;
+    // 2. Sanskrit text
+    const hasSanskrit = showSanskrit && !!sanskritText && sanskritText.trim().length > 0;
+    const sanskritFontSize = 28;
+    const sanskritLineHeight = 44;
+    let sanskritLines: string[] = [];
+    if (hasSanskrit) {
+      const cleanDeva = sanskritText.replace(/\r\n/g, '\n').replace(/\n\s*\n+/g, '\n').trim();
+      ctx.font = `${sanskritFontSize}px "Noto Sans Devanagari", "Mangal", "Sanskrit Text", serif`;
+      sanskritLines = getWrappedLines(ctx, cleanDeva, width - 220);
+    }
+    const sanskritHeight = (hasSanskrit && sanskritLines.length > 0)
+      ? (sanskritLines.length * sanskritLineHeight + 38)
+      : 0;
 
-    startContentY += 50;
+    // 3. Quote Mark
+    const quoteMarkHeight = 56;
 
-    // 7. Dynamic Font Size for Quote Text
+    // 4. Quote Text
     const quoteLen = quoteText.length;
     let quoteFontSize = 38;
     let quoteLineHeight = 58;
 
     if (quoteLen < 120) {
-      quoteFontSize = currentRatio === 'story' ? 46 : 42;
-      quoteLineHeight = quoteFontSize * 1.5;
-    } else if (quoteLen > 320) {
+      quoteFontSize = currentRatio === 'story' ? 44 : 40;
+      quoteLineHeight = Math.round(quoteFontSize * 1.5);
+    } else if (quoteLen > 350) {
       quoteFontSize = 26;
       quoteLineHeight = 42;
     } else if (quoteLen > 220) {
@@ -264,15 +265,83 @@
     }
 
     ctx.font = `italic ${quoteFontSize}px "Noto Serif", Georgia, serif`;
-    ctx.fillStyle = textColor;
-    const maxTextWidth = width - 240;
+    let quoteLines = getWrappedLines(ctx, quoteText, maxTextWidth);
+    let quoteTextHeight = quoteLines.reduce(
+      (acc, l) => acc + (l ? quoteLineHeight : quoteLineHeight * 0.5),
+      0
+    );
+    let totalContentHeight = refHeight + sanskritHeight + quoteMarkHeight + quoteTextHeight;
 
-    const afterQuoteY = wrapText(ctx, quoteText, width / 2, startContentY, maxTextWidth, quoteLineHeight);
+    // Downscale font size if text overflows available vertical height
+    while (totalContentHeight > availableHeight && quoteFontSize > 18) {
+      quoteFontSize -= 2;
+      quoteLineHeight = Math.round(quoteFontSize * 1.45);
+      ctx.font = `italic ${quoteFontSize}px "Noto Serif", Georgia, serif`;
+      quoteLines = getWrappedLines(ctx, quoteText, maxTextWidth);
+      quoteTextHeight = quoteLines.reduce(
+        (acc, l) => acc + (l ? quoteLineHeight : quoteLineHeight * 0.5),
+        0
+      );
+      totalContentHeight = refHeight + sanskritHeight + quoteMarkHeight + quoteTextHeight;
+    }
+
+    // Vertically center the content block in the canvas
+    const verticalOffset = Math.max(0, Math.round((availableHeight - totalContentHeight) / 2));
+    let currentY = topLimit + verticalOffset;
+
+    // Render Scripture Reference
+    if (refLines.length > 0) {
+      ctx.font = `bold ${refFontSize}px "Noto Serif", Georgia, serif`;
+      ctx.fillStyle = refColor;
+      for (const line of refLines) {
+        ctx.fillText(line, width / 2, currentY + refLineHeight / 2);
+        currentY += refLineHeight;
+      }
+      currentY += 14;
+    }
+
+    // Render Sanskrit Shloka
+    if (hasSanskrit && sanskritLines.length > 0) {
+      ctx.font = `${sanskritFontSize}px "Noto Sans Devanagari", "Mangal", "Sanskrit Text", serif`;
+      ctx.fillStyle = sanskritColor;
+      for (const sLine of sanskritLines) {
+        if (!sLine) {
+          currentY += sanskritLineHeight * 0.5;
+          continue;
+        }
+        ctx.fillText(sLine, width / 2, currentY + sanskritLineHeight / 2);
+        currentY += sanskritLineHeight;
+      }
+      currentY += 6;
+
+      // Small ornamental separator
+      ctx.font = '16px serif';
+      ctx.fillStyle = frameAccent;
+      ctx.fillText('—  ❖  —', width / 2, currentY + 10);
+      currentY += 32;
+    }
+
+    // Render Large Quote Mark
+    ctx.font = 'bold 92px Georgia, serif';
+    ctx.fillStyle = quoteMarkColor;
+    ctx.globalAlpha = 0.85;
+    ctx.fillText('“', width / 2, currentY + 28);
+    ctx.globalAlpha = 1.0;
+    currentY += quoteMarkHeight;
+
+    // Render Selected Quote Text (Visually centered in middle of card)
+    ctx.font = `italic ${quoteFontSize}px "Noto Serif", Georgia, serif`;
+    ctx.fillStyle = textColor;
+    for (const qLine of quoteLines) {
+      if (!qLine) {
+        currentY += quoteLineHeight * 0.5;
+        continue;
+      }
+      ctx.fillText(qLine, width / 2, currentY + quoteLineHeight / 2);
+      currentY += quoteLineHeight;
+    }
 
     // 8. Footer Attribution & Watermark
-    const footerY = height - padding - 70;
-
-    // Small divider
     ctx.beginPath();
     ctx.moveTo(width / 2 - 140, footerY - 45);
     ctx.lineTo(width / 2 + 140, footerY - 45);

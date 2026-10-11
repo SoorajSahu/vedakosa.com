@@ -12,7 +12,10 @@
     "preview": "astro preview",
     "astro": "astro",
     "db:ingest": "tsx scripts/ingest-vaniwiki.ts",
-    "test:seo": "node scripts/verify-seo.js"
+    "test:seo": "node scripts/verify-seo.js",
+    "login": "node --use-system-ca ./node_modules/wrangler/bin/wrangler.js login",
+    "deploy": "npm run build && node --use-system-ca ./node_modules/wrangler/bin/wrangler.js deploy",
+    "deploy:pages": "npm run build && node --use-system-ca ./node_modules/wrangler/bin/wrangler.js pages deploy dist --project-name=vedakosa"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
@@ -36,6 +39,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "@types/better-sqlite3": "^9.6.0",
     "@vite-pwa/astro": "^1.2.0",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.15",
+    "wrangler": "^4.149.0"
   }
 }

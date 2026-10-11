@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # raw ingestion data
 raw-data/
+
+# cloudflare wrangler
+.wrangler/
+

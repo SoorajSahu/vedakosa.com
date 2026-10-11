@@ -129,5 +129,41 @@ if (inSitemap404 || inSitemap500) {
   process.exit(1);
 }
 
+console.log('\n--- TEST 8: MPA ROUTES & CLOUDFLARE CONFIG VERIFICATION ---');
+const aboutHtml = fs.readFileSync('dist/about/index.html', 'utf8');
+const contactHtml = fs.readFileSync('dist/contact/index.html', 'utf8');
+const privacyHtml = fs.readFileSync('dist/privacy/index.html', 'utf8');
+const termsHtml = fs.readFileSync('dist/terms/index.html', 'utf8');
+
+console.log('About page generated:', aboutHtml.includes('About Us'));
+console.log('Contact page generated:', contactHtml.includes('Contact'));
+console.log('Privacy page generated:', privacyHtml.includes('Privacy Policy'));
+console.log('Terms page generated:', termsHtml.includes('Terms &amp; Conditions') || termsHtml.includes('Terms & Conditions'));
+
+if (!aboutHtml.includes('About Us') || !contactHtml.includes('Contact') || !privacyHtml.includes('Privacy Policy') || !termsHtml.includes('Terms')) {
+  console.error('FAIL: Missing content in new MPA pages');
+  process.exit(1);
+}
+
+// Check Header & Footer links
+const headerHtml = fs.readFileSync('dist/index.html', 'utf8');
+console.log('Header/Footer links to /about:', headerHtml.includes('href="/about"'));
+console.log('Header/Footer links to /contact:', headerHtml.includes('href="/contact"'));
+console.log('Header/Footer links to /privacy:', headerHtml.includes('href="/privacy"'));
+console.log('Header/Footer links to /terms:', headerHtml.includes('href="/terms"'));
+console.log('Mobile hamburger menu present:', headerHtml.includes('open-mobile-sidebar'));
+
+// Check Cloudflare files
+const hasWrangler = fs.existsSync('wrangler.jsonc');
+const hasHeaders = fs.existsSync('public/_headers');
+console.log('wrangler.jsonc exists:', hasWrangler);
+console.log('public/_headers exists:', hasHeaders);
+
+if (!hasWrangler || !hasHeaders) {
+  console.error('FAIL: Missing Cloudflare configuration files');
+  process.exit(1);
+}
+
 console.log('\nALL VERIFICATION TESTS PASSED SUCCESSFULLY!');
+
 

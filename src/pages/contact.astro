@@ -1,0 +1,239 @@
+---
+import ReaderLayout from '../layouts/ReaderLayout.astro';
+
+const breadcrumbs = [
+  { label: 'Contact Us' }
+];
+
+const contactSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: 'Contact VedaKosa',
+  description: 'Reach the VedaKosa team for editorial inquiries, verse typo reports, technical feedback, or devotional support.',
+  url: 'https://vedakosa.com/contact',
+  mainEntity: {
+    '@type': 'Organization',
+    name: 'VedaKosa',
+    url: 'https://vedakosa.com',
+    contactPoint: {
+      '@type': 'ContactPoint',
+      email: 'contact@vedakosa.com',
+      contactType: 'customer support',
+      availableLanguage: ['English', 'Hindi']
+    }
+  },
+  breadcrumb: {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://vedakosa.com'
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Contact Us',
+        item: 'https://vedakosa.com/contact'
+      }
+    ]
+  }
+};
+---
+
+<ReaderLayout
+  title="Contact Us – Feedback, Inquiries & Support"
+  description="Contact the VedaKosa team. Share feedback, report typos in Sanskrit verses, request features, or connect with our editorial staff."
+  canonicalUrl="https://vedakosa.com/contact"
+  schemaData={contactSchema}
+  breadcrumbs={breadcrumbs}
+  keywords={[
+    'contact vedakosa',
+    'vedakosa support',
+    'report shloka typo',
+    'vedic books feedback',
+    'bhagavad gita editorial inquiry'
+  ]}
+>
+  <article class="max-w-3xl mx-auto py-6 sm:py-12 space-y-12">
+    <!-- Header -->
+    <header class="border-b border-stone-200/60 dark:border-stone-800/60 pb-8 text-center sm:text-left">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 text-xs font-sans font-medium mb-4">
+        <span>✉</span>
+        <span>We Welcome Your Communication</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight leading-tight">
+        Contact &amp; Connect with VedaKosa
+      </h1>
+      <p class="mt-4 text-base sm:text-lg font-serif text-stone-600 dark:text-stone-300 leading-relaxed">
+        Whether you noticed a typographical nuance in a Sanskrit shloka, have a feature suggestion for our offline reader, or simply wish to share your thoughts, we welcome your feedback with humility.
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Contact Info Cards -->
+      <div class="space-y-4 md:col-span-1">
+        <div class="p-5 rounded-2xl bg-white/70 dark:bg-[#181614]/70 border border-stone-200/60 dark:border-stone-800/60 shadow-2xs space-y-2">
+          <div class="text-amber-700 dark:text-amber-400 font-bold text-base flex items-center gap-2">
+            <span>📧</span>
+            <span>General Inquiries</span>
+          </div>
+          <p class="text-xs text-stone-500 dark:text-stone-400 font-sans">
+            For general questions, partnerships, or seva contributions:
+          </p>
+          <a
+            href="mailto:contact@vedakosa.com"
+            class="block text-xs font-semibold text-amber-800 dark:text-amber-400 hover:underline break-all"
+          >
+            contact@vedakosa.com
+          </a>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white/70 dark:bg-[#181614]/70 border border-stone-200/60 dark:border-stone-800/60 shadow-2xs space-y-2">
+          <div class="text-amber-700 dark:text-amber-400 font-bold text-base flex items-center gap-2">
+            <span>🔍</span>
+            <span>Editorial &amp; Typos</span>
+          </div>
+          <p class="text-xs text-stone-500 dark:text-stone-400 font-sans">
+            Report verse discrepancies, missing synonyms, or diacritical errors:
+          </p>
+          <a
+            href="mailto:editorial@vedakosa.com"
+            class="block text-xs font-semibold text-amber-800 dark:text-amber-400 hover:underline break-all"
+          >
+            editorial@vedakosa.com
+          </a>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white/70 dark:bg-[#181614]/70 border border-stone-200/60 dark:border-stone-800/60 shadow-2xs space-y-2">
+          <div class="text-amber-700 dark:text-amber-400 font-bold text-base flex items-center gap-2">
+            <span>⚡</span>
+            <span>Technical Support</span>
+          </div>
+          <p class="text-xs text-stone-500 dark:text-stone-400 font-sans">
+            Issues regarding PWA caching, offline SQLite storage, or speech audio:
+          </p>
+          <a
+            href="mailto:support@vedakosa.com"
+            class="block text-xs font-semibold text-amber-800 dark:text-amber-400 hover:underline break-all"
+          >
+            support@vedakosa.com
+          </a>
+        </div>
+      </div>
+
+      <!-- Contact Form -->
+      <div class="md:col-span-2 p-6 sm:p-8 rounded-2xl bg-white/80 dark:bg-[#181614]/80 border border-stone-200/80 dark:border-stone-800/80 shadow-xs space-y-6">
+        <div>
+          <h2 class="text-xl font-serif font-bold text-stone-900 dark:text-stone-100">
+            Send Us a Direct Message
+          </h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400 font-sans mt-1">
+            Fill out the form below and our volunteer team will review it.
+          </p>
+        </div>
+
+        <form
+          action="mailto:contact@vedakosa.com"
+          method="get"
+          enctype="text/plain"
+          class="space-y-4 font-sans text-xs"
+        >
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="name" class="block font-medium text-stone-700 dark:text-stone-300">
+                Your Name <span class="text-amber-700">*</span>
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                required
+                placeholder="e.g. Arjuna Sharma"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-600/40"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="email" class="block font-medium text-stone-700 dark:text-stone-300">
+                Your Email Address <span class="text-amber-700">*</span>
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                placeholder="name@example.com"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-600/40"
+              />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="subject" class="block font-medium text-stone-700 dark:text-stone-300">
+              Topic / Scripture Reference
+            </label>
+            <input
+              type="text"
+              id="subject"
+              name="subject"
+              placeholder="e.g. Bhagavad Gita 2.13 Diacritics or General Feedback"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-600/40"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="message" class="block font-medium text-stone-700 dark:text-stone-300">
+              Your Message <span class="text-amber-700">*</span>
+            </label>
+            <textarea
+              id="message"
+              name="body"
+              rows="5"
+              required
+              placeholder="Please describe your suggestion, question, or typographical observation in detail..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-600/40 resize-y"
+            ></textarea>
+          </div>
+
+          <div class="pt-2">
+            <button
+              type="submit"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-medium shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>Send Message</span>
+              <span>&rarr;</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Quick FAQ -->
+    <section class="border-t border-stone-200/60 dark:border-stone-800/60 pt-10 space-y-6">
+      <h2 class="text-xs uppercase font-sans tracking-widest text-amber-900 dark:text-amber-400 font-bold">
+        Frequently Answered Questions
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="p-5 rounded-2xl bg-white/50 dark:bg-stone-900/40 border border-stone-200/50 dark:border-stone-800/50 space-y-2">
+          <h3 class="font-serif font-bold text-stone-900 dark:text-stone-100 text-base">
+            Can I read VedaKosa offline?
+          </h3>
+          <p class="text-xs font-sans text-stone-600 dark:text-stone-400 leading-relaxed">
+            Yes. VedaKosa automatically caches viewed scriptures in your browser. You can also visit our <a href="/offline" class="text-amber-800 dark:text-amber-400 hover:underline">Offline Manager</a> to check database status.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white/50 dark:bg-stone-900/40 border border-stone-200/50 dark:border-stone-800/50 space-y-2">
+          <h3 class="font-serif font-bold text-stone-900 dark:text-stone-100 text-base">
+            Is VedaKosa completely free?
+          </h3>
+          <p class="text-xs font-sans text-stone-600 dark:text-stone-400 leading-relaxed">
+            Yes, completely free of charge. VedaKosa has zero advertisements, zero sponsored trackers, and requires no registration or payment.
+          </p>
+        </div>
+      </div>
+    </section>
+  </article>
+</ReaderLayout>

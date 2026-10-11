@@ -1,0 +1,181 @@
+---
+import ReaderLayout from '../layouts/ReaderLayout.astro';
+
+const breadcrumbs = [
+  { label: 'About Us' }
+];
+
+const aboutSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'About VedaKosa',
+  description: 'VedaKosa is a distraction-free, offline-capable digital sanctuary dedicated to the study and contemplation of timeless Vedic literature.',
+  url: 'https://vedakosa.com/about',
+  mainEntity: {
+    '@type': 'Organization',
+    name: 'VedaKosa',
+    url: 'https://vedakosa.com',
+    logo: 'https://vedakosa.com/icon-512.png',
+    description: 'Digital Vedic scripture library providing word-by-word Sanskrit analysis, translations, and purports.',
+    sameAs: ['https://vedakosa.com']
+  },
+  breadcrumb: {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://vedakosa.com'
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'About Us',
+        item: 'https://vedakosa.com/about'
+      }
+    ]
+  }
+};
+---
+
+<ReaderLayout
+  title="About Us – Mission, Architecture & Vedic Wisdom"
+  description="Learn about VedaKosa: a distraction-free, offline-capable digital sanctuary for classical Vedic scriptures, word-by-word Sanskrit analysis, translations, and purports."
+  canonicalUrl="https://vedakosa.com/about"
+  schemaData={aboutSchema}
+  breadcrumbs={breadcrumbs}
+  keywords={[
+    'about vedakosa',
+    'vedic scriptures online',
+    'bhagavad gita online reader',
+    'sanskrit shlokas study',
+    'prabhupada books digital',
+    'distraction free scripture reading'
+  ]}
+>
+  <article class="max-w-3xl mx-auto py-6 sm:py-12 space-y-12">
+    <!-- Hero Header -->
+    <header class="border-b border-stone-200/60 dark:border-stone-800/60 pb-8 text-center sm:text-left">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 text-xs font-sans font-medium mb-4">
+        <span>ॐ</span>
+        <span>A Sanctuary for Sacred Wisdom</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight leading-tight">
+        Preserving Vedic Wisdom for the Modern Seeker
+      </h1>
+      <p class="mt-4 text-base sm:text-lg font-serif text-stone-600 dark:text-stone-300 leading-relaxed">
+        <strong>VedaKosa</strong> (<a href="https://vedakosa.com" class="text-amber-800 dark:text-amber-400 hover:underline">vedakosa.com</a>) is an open, distraction-free reading platform engineered for deep contemplation of India’s classical Vedic scriptures — presenting Sanskrit verses, word-for-word analyses, and authentic purports.
+      </p>
+    </header>
+
+    <!-- Mission Statement -->
+    <section class="space-y-4">
+      <h2 class="text-xs uppercase font-sans tracking-widest text-amber-900 dark:text-amber-400 font-bold">
+        Our Sacred Mission
+      </h2>
+      <p class="font-serif text-base sm:text-lg text-stone-800 dark:text-stone-200 leading-relaxed">
+        The timeless texts of the Vedic tradition — including the <em>Bhagavad-gītā</em>, <em>Śrīmad-Bhāgavatam</em>, and the <em>Upaniṣads</em> — contain profound answers to life’s most fundamental questions regarding consciousness, self-realization, and dharma.
+      </p>
+      <p class="font-serif text-base sm:text-lg text-stone-700 dark:text-stone-300 leading-relaxed">
+        Too often, digital study of these sacred texts is hampered by intrusive ads, cluttered user interfaces, slow network load times, and poor typography. VedaKosa was built from the ground up to restore quiet dignity to digital scripture reading, giving every seeker an unhurried, book-grade contemplative experience.
+      </p>
+    </section>
+
+    <!-- Core Pillars Grid -->
+    <section class="space-y-6">
+      <h2 class="text-xs uppercase font-sans tracking-widest text-amber-900 dark:text-amber-400 font-bold">
+        Core Pillars of VedaKosa
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div class="p-6 rounded-2xl bg-white/70 dark:bg-[#181614]/70 border border-stone-200/60 dark:border-stone-800/60 shadow-2xs space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 flex items-center justify-center font-bold text-lg mb-3">
+            📖
+          </div>
+          <h3 class="font-serif font-bold text-stone-900 dark:text-stone-100 text-lg">
+            Canonical Authenticity
+          </h3>
+          <p class="text-xs sm:text-sm font-sans text-stone-600 dark:text-stone-400 leading-relaxed">
+            Faithfully preserving the original Devanagari Sanskrit verses, IAST Roman transliterations, word-for-word synonyms, and authoritative purports by His Divine Grace A.C. Bhaktivedanta Swami Prabhupāda.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white/70 dark:bg-[#181614]/70 border border-stone-200/60 dark:border-stone-800/60 shadow-2xs space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 flex items-center justify-center font-bold text-lg mb-3">
+            📶
+          </div>
+          <h3 class="font-serif font-bold text-stone-900 dark:text-stone-100 text-lg">
+            Offline-First Architecture
+          </h3>
+          <p class="text-xs sm:text-sm font-sans text-stone-600 dark:text-stone-400 leading-relaxed">
+            Engineered with modern Service Workers, CacheFirst font strategies, and browser OPFS/SQLite storage so you can study scriptures completely offline during travel or meditation retreats.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white/70 dark:bg-[#181614]/70 border border-stone-200/60 dark:border-stone-800/60 shadow-2xs space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 flex items-center justify-center font-bold text-lg mb-3">
+            🌐
+          </div>
+          <h3 class="font-serif font-bold text-stone-900 dark:text-stone-100 text-lg">
+            Dual Language Reading
+          </h3>
+          <p class="text-xs sm:text-sm font-sans text-stone-600 dark:text-stone-400 leading-relaxed">
+            Seamless programmatic support for both English and Hindi readers with Devanagari numerals, synchronized word synonyms, and dedicated multilingual URLs.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white/70 dark:bg-[#181614]/70 border border-stone-200/60 dark:border-stone-800/60 shadow-2xs space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 flex items-center justify-center font-bold text-lg mb-3">
+            ⚡
+          </div>
+          <h3 class="font-serif font-bold text-stone-900 dark:text-stone-100 text-lg">
+            Distraction-Free Focus
+          </h3>
+          <p class="text-xs sm:text-sm font-sans text-stone-600 dark:text-stone-400 leading-relaxed">
+            Zero banner ads, zero popups, zero user tracking. Just beautiful typography, warm paper tones, intuitive keyboard shortcuts, and customizable apparatus display options.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sanskrit Shloka Box -->
+    <div class="p-6 sm:p-8 rounded-2xl bg-amber-50/60 dark:bg-stone-900/40 border border-amber-200/60 dark:border-amber-900/40 text-center space-y-3">
+      <p class="font-serif text-lg sm:text-2xl font-medium text-stone-900 dark:text-amber-100 leading-relaxed">
+        विद्या ददाति विनयं विनयाद्याति पात्रताम् ।<br />
+        पात्रत्वाद्धनमाप्नोति धनाद्धर्मं ततः सुखम् ॥
+      </p>
+      <p class="font-serif italic text-xs sm:text-sm text-stone-600 dark:text-stone-400">
+        "True knowledge bestows humility; from humility comes worthiness; from worthiness comes righteous prosperity, and from that follows lasting happiness." &mdash; Hitopadeśa
+      </p>
+    </div>
+
+    <!-- Editorial Integrity & Gratitude -->
+    <section class="space-y-4">
+      <h2 class="text-xs uppercase font-sans tracking-widest text-amber-900 dark:text-amber-400 font-bold">
+        Editorial Integrity &amp; Gratitude
+      </h2>
+      <p class="font-serif text-base sm:text-lg text-stone-700 dark:text-stone-300 leading-relaxed">
+        VedaKosa exists through the selfless seva of scholars, translators, and devotees who have painstakingly digitized Vedic literature over decades. We express our deepest gratitude to the disciplic succession (*guru-paramparā*) for making these profound commentaries available to humanity.
+      </p>
+      <p class="font-serif text-base sm:text-lg text-stone-700 dark:text-stone-300 leading-relaxed">
+        All texts presented are intended for personal contemplation, academic research, and spiritual edification. We continually refine typographical accuracy, transliteration diacritics, and translations.
+      </p>
+    </section>
+
+    <!-- Next Actions -->
+    <footer class="pt-6 border-t border-stone-200/60 dark:border-stone-800/60 flex flex-wrap items-center justify-between gap-4 font-sans text-xs">
+      <a href="/library" class="px-5 py-2.5 rounded-xl bg-amber-700 text-white font-medium hover:bg-amber-800 transition shadow-2xs">
+        Browse Scripture Library &rarr;
+      </a>
+      <div class="flex items-center gap-4">
+        <a href="/contact" class="text-stone-600 dark:text-stone-400 hover:text-amber-800 dark:hover:text-amber-300 transition">
+          Contact the Team
+        </a>
+        <span>&bull;</span>
+        <a href="/privacy" class="text-stone-600 dark:text-stone-400 hover:text-amber-800 dark:hover:text-amber-300 transition">
+          Privacy Policy
+        </a>
+      </div>
+    </footer>
+  </article>
+</ReaderLayout>

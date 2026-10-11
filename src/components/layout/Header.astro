@@ -3,6 +3,7 @@ import SearchModal from '../islands/SearchModal.svelte';
 import BookmarksModal from '../islands/BookmarksModal.svelte';
 import ThemeToggle from '../islands/ThemeToggle.svelte';
 import ReaderViewOptions from '../islands/ReaderViewOptions.svelte';
+import MobileSidebar from '../islands/MobileSidebar.svelte';
 
 export interface Props {
   currentBook?: string;
@@ -14,14 +15,14 @@ const { currentBook, currentChapter } = Astro.props;
 
 <header class="sticky top-0 z-40 bg-[#fcfbf7] dark:bg-[#141210] border-b border-stone-200/80 dark:border-stone-800/80 transition-colors">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-    <!-- Brand & Simple Nav -->
+    <!-- Brand -->
     <div class="flex items-center gap-4 sm:gap-6">
-      <a href="/" class="flex items-center gap-2.5 group">
+      <a href="/" class="flex items-center gap-2.5 group shrink-0">
         <div class="w-8 h-8 rounded-lg bg-amber-700 text-white flex items-center justify-center font-serif text-base font-bold shadow-xs group-hover:bg-amber-800 transition">
           ॐ
         </div>
         <div class="flex flex-col">
-          <span class="font-serif text-stone-900 dark:text-stone-100 font-bold tracking-tight text-base group-hover:text-amber-800 dark:group-hover:text-amber-400 transition leading-tight">
+          <span class="font-serif text-stone-900 dark:text-stone-100 font-bold tracking-tight text-base group-hover:text-amber-800 dark:hover:text-amber-400 transition leading-tight">
             VedaKosa
           </span>
           <span class="text-[10px] uppercase font-sans tracking-widest text-stone-400 dark:text-stone-500 font-medium">
@@ -29,19 +30,6 @@ const { currentBook, currentChapter } = Astro.props;
           </span>
         </div>
       </a>
-
-      <!-- Clean Library Link -->
-      <nav class="flex items-center text-xs font-sans">
-        <a
-          href="/library"
-          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800/80 transition font-medium"
-        >
-          <svg class="w-3.5 h-3.5 text-stone-500 dark:text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-          <span>Library</span>
-        </a>
-      </nav>
     </div>
 
     <!-- Controls & Actions -->
@@ -57,6 +45,22 @@ const { currentBook, currentChapter } = Astro.props;
 
       <!-- Light / Dark Theme toggle -->
       <ThemeToggle client:load />
+
+      <!-- Mobile Hamburger Menu Button (Visible on mobile screens, hidden on desktop) -->
+      <button
+        type="button"
+        onclick="window.dispatchEvent(new CustomEvent('open-mobile-sidebar'))"
+        class="md:hidden p-2 rounded-xl text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800/80 transition cursor-pointer"
+        aria-label="Open navigation menu"
+        title="Open navigation menu"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
     </div>
   </div>
+
+  <!-- Mobile Navigation Sidebar Drawer -->
+  <MobileSidebar client:load />
 </header>
