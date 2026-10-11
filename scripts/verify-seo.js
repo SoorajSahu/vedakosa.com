@@ -99,5 +99,35 @@ if (!chTitle || !chTitle.startsWith('Bhagavad Gita Chapter 2:') || !chTitle.ends
   process.exit(1);
 }
 
+console.log('\n--- TEST 7: ERROR PAGES (404 & 500) VERIFICATION ---');
+const notFoundHtml = fs.readFileSync('dist/404.html', 'utf8');
+const notFoundTitle = notFoundHtml.match(/<title>([^<]*)<\/title>/)?.[1];
+console.log('404 Title:', notFoundTitle);
+const notFoundNoindex = notFoundHtml.includes('<meta name="robots" content="noindex, nofollow"');
+console.log('404 has noindex:', notFoundNoindex);
+if (!notFoundTitle?.includes('404') || !notFoundNoindex) {
+  console.error('FAIL: 404 page title missing or noindex meta tag missing');
+  process.exit(1);
+}
+
+const serverErrorHtml = fs.readFileSync('dist/500.html', 'utf8');
+const serverErrorTitle = serverErrorHtml.match(/<title>([^<]*)<\/title>/)?.[1];
+console.log('500 Title:', serverErrorTitle);
+const serverErrorNoindex = serverErrorHtml.includes('<meta name="robots" content="noindex, nofollow"');
+console.log('500 has noindex:', serverErrorNoindex);
+if (!serverErrorTitle?.includes('500') || !serverErrorNoindex) {
+  console.error('FAIL: 500 page title missing or noindex meta tag missing');
+  process.exit(1);
+}
+
+const inSitemap404 = sitemap0.includes('/404');
+const inSitemap500 = sitemap0.includes('/500');
+console.log('Sitemap excludes 404:', !inSitemap404);
+console.log('Sitemap excludes 500:', !inSitemap500);
+if (inSitemap404 || inSitemap500) {
+  console.error('FAIL: Error pages must be excluded from sitemap');
+  process.exit(1);
+}
+
 console.log('\nALL VERIFICATION TESTS PASSED SUCCESSFULLY!');
 
