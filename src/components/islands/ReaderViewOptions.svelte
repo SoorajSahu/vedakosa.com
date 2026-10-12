@@ -2,6 +2,19 @@
   import { onMount } from 'svelte';
   import { SUPPORTED_SCRIPTS } from '../../lib/scripts';
 
+  function portal(node: HTMLElement) {
+    if (typeof document !== 'undefined') {
+      document.body.appendChild(node);
+    }
+    return {
+      destroy() {
+        if (node.parentNode) {
+          node.parentNode.removeChild(node);
+        }
+      }
+    };
+  }
+
   export let currentBook: string = '';
   export let currentChapter: string = '';
   export let currentUnit: string = '';
@@ -369,40 +382,37 @@
   </button>
 
   {#if isOpen}
-    <!-- Backdrop for click outside -->
-    <button
-      type="button"
-      class="fixed inset-0 z-40 bg-black/20 dark:bg-black/50 backdrop-blur-2xs cursor-default"
-      on:click={() => (isOpen = false)}
-      aria-label="Close dialog"
-      tabindex="-1"
-    ></button>
-
-    <!-- Modal / Popover Content -->
     <div
-      class="absolute right-0 top-10 z-50 w-80 sm:w-92 p-4 sm:p-5 rounded-xl bg-white dark:bg-[#181512] border border-stone-200 dark:border-stone-800 shadow-xl space-y-4 animate-in fade-in zoom-in-95 duration-150 text-stone-800 dark:text-stone-200"
+      use:portal
+      class="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 dark:bg-black/80 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto"
       role="dialog"
       aria-modal="true"
-      aria-label="Reading & View Options"
+      aria-label="Reading & Layout Settings"
+      tabindex="-1"
+      on:click={(e) => { if (e.target === e.currentTarget) isOpen = false; }}
     >
-      <!-- Dialog Header -->
-      <div class="flex items-center justify-between border-b border-stone-100 dark:border-stone-800 pb-2.5">
-        <div class="flex items-center gap-1.5">
-          <svg class="w-4 h-4 text-amber-700 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <h3 class="font-bold text-sm text-stone-900 dark:text-stone-100">Reading &amp; Layout Settings</h3>
+      <!-- Modal Content: Centered horizontally and vertically on phone and desktop -->
+      <div
+        class="bg-white dark:bg-[#181512] rounded-2xl shadow-2xl border border-stone-200 dark:border-stone-800 w-full max-w-sm sm:max-w-md p-4 sm:p-5 space-y-4 animate-in zoom-in-95 duration-150 text-stone-800 dark:text-stone-200 max-h-[88vh] overflow-y-auto my-auto"
+      >
+        <!-- Dialog Header -->
+        <div class="flex items-center justify-between border-b border-stone-100 dark:border-stone-800 pb-2.5">
+          <div class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-700 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <h3 class="font-bold text-sm text-stone-900 dark:text-stone-100">Reading &amp; Layout Settings</h3>
+          </div>
+          <button
+            type="button"
+            on:click={() => (isOpen = false)}
+            class="w-7 h-7 rounded-lg flex items-center justify-center text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
+            aria-label="Close"
+          >
+            ✕
+          </button>
         </div>
-        <button
-          type="button"
-          on:click={() => (isOpen = false)}
-          class="w-6 h-6 rounded flex items-center justify-center text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
-          aria-label="Close"
-        >
-          ✕
-        </button>
-      </div>
 
       <!-- SECTION 1: Language & Indic Script Selection -->
       <div class="space-y-2 pb-3 border-b border-stone-100 dark:border-stone-800">
@@ -692,6 +702,7 @@
           </a>
         </div>
       {/if}
+      </div>
     </div>
   {/if}
 </div>

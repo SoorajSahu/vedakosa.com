@@ -10,6 +10,19 @@
     type BookmarkItem
   } from '../../lib/bookmarks';
 
+  function portal(node: HTMLElement) {
+    if (typeof document !== 'undefined') {
+      document.body.appendChild(node);
+    }
+    return {
+      destroy() {
+        if (node.parentNode) {
+          node.parentNode.removeChild(node);
+        }
+      }
+    };
+  }
+
   export let bookSlug: string;
   export let chapterNum: string;
   export let unit: string;
@@ -19,6 +32,7 @@
   export let devanagari: string = '';
   export let path: string;
 
+  let rootEl: HTMLElement;
   let bookmarked = false;
   let starred = false;
   let copied = false;
@@ -57,6 +71,7 @@
   let selectedText = '';
   let showHighlightFloating = false;
   let floatingPos = { top: 0, left: 0 };
+  let selectionDebounceTimer: any = null;
 
   const unitId = `${bookSlug}-${chapterNum}-${unit}`;
 
@@ -121,7 +136,8 @@
     } catch (e) {}
   }
 
-  function handleMouseUp() {
+  function handleSelection() {
+    if (typeof window === 'undefined') return;
     const selection = window.getSelection();
     if (!selection || selection.isCollapsed) {
       showHighlightFloating = false;
@@ -130,22 +146,48 @@
     }
 
     const text = selection.toString().trim();
-    if (text.length > 5) {
+    if (text.length > 3) {
+      // If inside chapter view with multiple verses, ensure selection belongs to this verse
+      if (rootEl) {
+        const article = rootEl.closest('article');
+        if (article) {
+          const anchor = selection.anchorNode;
+          const focus = selection.focusNode;
+          const isInside = (anchor && article.contains(anchor)) || (focus && article.contains(focus));
+          if (!isInside) {
+            showHighlightFloating = false;
+            selectedText = '';
+            return;
+          }
+        }
+      }
+
       selectedText = text;
       try {
         const range = selection.getRangeAt(0);
         const rect = range.getBoundingClientRect();
-        floatingPos = {
-          top: window.scrollY + rect.top - 40,
-          left: window.scrollX + rect.left + rect.width / 2
-        };
-        showHighlightFloating = true;
+        if (rect.width > 0 || rect.height > 0) {
+          const clampedX = Math.max(100, Math.min(window.innerWidth - 100, rect.left + rect.width / 2));
+          floatingPos = {
+            top: Math.max(12, rect.top - 46),
+            left: clampedX
+          };
+          showHighlightFloating = true;
+        }
       } catch (e) {
-        showHighlightFloating = false;
+        showHighlightFloating = true;
       }
     } else {
       showHighlightFloating = false;
+      selectedText = '';
     }
+  }
+
+  function handleSelectionDebounced() {
+    if (selectionDebounceTimer) clearTimeout(selectionDebounceTimer);
+    selectionDebounceTimer = setTimeout(() => {
+      handleSelection();
+    }, 100);
   }
 
   function starSelectedText() {
@@ -177,25 +219,39 @@
 
     window.addEventListener('vedic-bookmarks-updated', handleBookmarksUpdate);
     window.addEventListener('vedic-starred-updated', handleStarredUpdate);
-    document.addEventListener('mouseup', handleMouseUp);
+
+    // Support mouse, touch end, and mobile selectionchange
+    document.addEventListener('mouseup', handleSelection);
+    document.addEventListener('touchend', handleSelectionDebounced);
+    document.addEventListener('selectionchange', handleSelectionDebounced);
 
     return () => {
       window.removeEventListener('vedic-bookmarks-updated', handleBookmarksUpdate);
       window.removeEventListener('vedic-starred-updated', handleStarredUpdate);
-      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('mouseup', handleSelection);
+      document.removeEventListener('touchend', handleSelectionDebounced);
+      document.removeEventListener('selectionchange', handleSelectionDebounced);
+      if (selectionDebounceTimer) clearTimeout(selectionDebounceTimer);
     };
   });
 </script>
 
-<!-- Floating Highlight Actions on text selection -->
+<!-- Floating Highlight Actions on text selection (Custom action bar for Bookmark & Quote Card) -->
 {#if showHighlightFloating}
   <div
-    class="fixed z-50 transform -translate-x-1/2 shadow-xl rounded-full bg-stone-900/95 dark:bg-stone-100/95 text-white dark:text-stone-900 px-2 py-1 text-xs font-sans flex items-center gap-1.5 border border-amber-400 backdrop-blur-xs animate-in fade-in zoom-in-90 duration-150"
-    style="top: {floatingPos.top - (typeof window !== 'undefined' ? window.scrollY : 0)}px; left: {floatingPos.left}px;"
+    use:portal
+    on:pointerdown|stopPropagation
+    on:touchstart|stopPropagation
+    on:mousedown|stopPropagation
+    class="fixed z-[150] bottom-6 inset-x-0 mx-auto w-fit max-w-[94vw] sm:bottom-auto sm:inset-x-auto shadow-2xl rounded-full bg-stone-900/95 dark:bg-stone-100/95 text-white dark:text-stone-900 px-3 py-1.5 text-xs font-sans flex items-center gap-1.5 border border-amber-400 backdrop-blur-md animate-in slide-in-from-bottom-3 sm:zoom-in-95 duration-150 select-none"
+    style={typeof window !== 'undefined' && window.innerWidth >= 640
+      ? `top: ${floatingPos.top}px; left: ${floatingPos.left}px; transform: translateX(-50%);`
+      : undefined}
   >
+    <!-- Bookmark Button -->
     <button
       type="button"
-      class="px-2.5 py-1 rounded-full hover:bg-stone-800 dark:hover:bg-stone-200 transition flex items-center gap-1 cursor-pointer font-medium"
+      class="px-2.5 py-1 rounded-full hover:bg-stone-800 dark:hover:bg-stone-200 transition flex items-center gap-1.5 cursor-pointer font-medium active:scale-95"
       on:click={starSelectedText}
       title="Save sentence to your offline bookmarks"
     >
@@ -207,9 +263,10 @@
 
     <div class="w-px h-3.5 bg-stone-700 dark:bg-stone-300"></div>
 
+    <!-- Quote Card Button -->
     <button
       type="button"
-      class="px-2.5 py-1 rounded-full hover:bg-stone-800 dark:hover:bg-stone-200 transition flex items-center gap-1 cursor-pointer font-medium text-amber-300 dark:text-amber-800"
+      class="px-2.5 py-1 rounded-full hover:bg-stone-800 dark:hover:bg-stone-200 transition flex items-center gap-1.5 cursor-pointer font-medium text-amber-300 dark:text-amber-800 active:scale-95"
       on:click={openQuoteCardForSelectedText}
       title="Create beautiful social screenshot / quote image"
     >
@@ -218,11 +275,26 @@
       </svg>
       <span>Quote Card</span>
     </button>
+
+    <div class="w-px h-3.5 bg-stone-700 dark:bg-stone-300"></div>
+
+    <!-- Dismiss Button -->
+    <button
+      type="button"
+      class="p-1 rounded-full text-stone-400 hover:text-white dark:hover:text-stone-900 transition cursor-pointer"
+      on:click={() => { showHighlightFloating = false; }}
+      title="Dismiss"
+      aria-label="Dismiss selection menu"
+    >
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
   </div>
 {/if}
 
 <!-- Reader Action Buttons Bar -->
-<div class="flex items-center gap-1.5 font-sans">
+<div bind:this={rootEl} class="flex items-center gap-1.5 font-sans">
   <!-- Quote Card / Social Image Button -->
   <button
     type="button"

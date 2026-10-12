@@ -1,6 +1,7 @@
 ---
 import ReaderLayout from '../../../../../layouts/ReaderLayout.astro';
 import VerseActions from '../../../../../components/islands/VerseActions.svelte';
+import SwipeVerseNavigation from '../../../../../components/islands/SwipeVerseNavigation.svelte';
 import { isImportantVerse } from '../../../../../lib/important-verses';
 import versesData from '../../../../../data/verses.json';
 
@@ -468,6 +469,22 @@ const isImportant = isImportantVerse(bookSlug, chapterNum, unit);
       ) : (
         <div />
       )}
+
+      <!-- Mobile gesture guidance -->
+      <div class="w-full text-center sm:hidden pt-2 text-[11px] text-stone-400 dark:text-stone-500 font-sans flex items-center justify-center gap-1.5 select-none">
+        <span>👈</span>
+        <span>Swipe left / right to turn pages</span>
+        <span>👉</span>
+      </div>
     </footer>
+
+    <!-- Mobile Book-style Swipe Page Turn Island (Swipe Left/Right to change verse) -->
+    <SwipeVerseNavigation
+      client:load
+      prevUrl={prevNavPath || (prevUnit?.path ? `/${lang}${prevUnit.path}` : '')}
+      nextUrl={nextNavPath || (nextUnit?.path ? `/${lang}${nextUnit.path}` : '')}
+      prevLabel={prevLabel}
+      nextLabel={nextLabel}
+    />
   </article>
 </ReaderLayout>
