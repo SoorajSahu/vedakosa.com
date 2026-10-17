@@ -19,6 +19,8 @@
     slug: string;
     chapter: string;
     unit: string;
+    displayUnit?: string;
+    aliases?: string[];
     ref: string;
     shortRef: string;
     chapterTitle: string;
@@ -112,8 +114,11 @@
     for (const item of index) {
       const href = `/library/${item.slug}/${item.chapter}/${item.unit}`;
 
-      // 1. Exact or partial chapter/unit match
-      if (targetChapter && targetUnit && item.chapter === targetChapter && item.unit === targetUnit) {
+      // 1. Exact or partial chapter/unit match (supports composite verse aliases like 1.17 -> 1.16-18)
+      const isUnitMatch = item.chapter === targetChapter &&
+        (item.unit === targetUnit || (item.aliases && item.aliases.includes(targetUnit)));
+
+      if (targetChapter && targetUnit && isUnitMatch) {
         matches.unshift({
           item,
           href,
@@ -229,7 +234,13 @@
     }
 
     window.addEventListener('keydown', handleKeydown);
-    const handleOpenReq = () => open();
+    const handleOpenReq = (e?: any) => {
+      open();
+      if (e?.detail?.query) {
+        query = e.detail.query;
+        performSearch();
+      }
+    };
     window.addEventListener('open-search-modal', handleOpenReq);
 
     return () => {

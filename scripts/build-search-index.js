@@ -34,13 +34,36 @@ const searchIndex = verses.map((v) => {
     .trim()
     .substring(0, 400);
 
+  // Extract verse range from label (e.g. "TEXT 16-18" -> "16-18")
+  let displayUnit = String(v.unit);
+  const rangeMatch = v.label ? v.label.match(/(\d+\s*-\s*\d+)/) : null;
+  if (rangeMatch) {
+    displayUnit = rangeMatch[1].replace(/\s+/g, '');
+  }
+
+  // Extract individual verse aliases for range (e.g. "16-18" -> ["16", "17", "18"])
+  const aliases = [];
+  if (rangeMatch) {
+    const [start, end] = rangeMatch[1].split('-').map((n) => parseInt(n.trim(), 10));
+    if (!isNaN(start) && !isNaN(end)) {
+      for (let i = start; i <= end; i++) {
+        aliases.push(String(i));
+      }
+    }
+  }
+
+  const bookName = v.bookTitle ? v.bookTitle.replace(/ As It Is/gi, '').trim() : 'Bhagavad-gītā';
+  const shortPrefix = v.bookSlug ? v.bookSlug.toUpperCase() : 'BG';
+
   return {
     id: `${v.bookSlug}-${v.chapterNum}-${v.unit}`,
     slug: v.bookSlug,
     chapter: String(v.chapterNum),
     unit: String(v.unit),
-    ref: `Bhagavad-gītā ${v.chapterNum}.${v.unit}`,
-    shortRef: `BG ${v.chapterNum}.${v.unit}`,
+    displayUnit,
+    aliases,
+    ref: `${bookName} ${v.chapterNum}.${displayUnit}`,
+    shortRef: `${shortPrefix} ${v.chapterNum}.${displayUnit}`,
     chapterTitle: v.chapterTitle || '',
     deva: cleanDeva,
     iast: cleanIast,

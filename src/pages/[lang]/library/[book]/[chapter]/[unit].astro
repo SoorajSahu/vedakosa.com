@@ -23,6 +23,30 @@ export async function getStaticPaths() {
           lang
         }
       });
+
+      if (v.label && v.label.includes('-')) {
+        const m = v.label.match(/(\d+)\s*-\s*(\d+)/);
+        if (m) {
+          const start = parseInt(m[1], 10);
+          const end = parseInt(m[2], 10);
+          for (let i = start; i <= end; i++) {
+            if (String(i) !== String(v.unit)) {
+              paths.push({
+                params: {
+                  lang,
+                  book: v.bookSlug,
+                  chapter: String(v.chapterNum),
+                  unit: String(i)
+                },
+                props: {
+                  ...v,
+                  lang
+                }
+              });
+            }
+          }
+        }
+      }
     }
   }
 

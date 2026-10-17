@@ -1,7 +1,6 @@
 ---
 import ReaderLayout from '../layouts/ReaderLayout.astro';
 import BookCover from '../components/book/BookCover.astro';
-import chaptersData from '../data/chapters.json';
 
 const homeSchema = {
   '@context': 'https://schema.org',
@@ -72,148 +71,146 @@ const homeSchema = {
           </svg>
           <span>Saved Bookmarks</span>
         </button>
+
+        <!-- Resume Last Read if exists -->
+        <a
+          id="home-resume-btn"
+          href="/library/bg/1/1"
+          class="hidden px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-medium hover:bg-amber-100 dark:hover:bg-amber-900/60 transition shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="home-resume-text">Continue Reading</span>
+        </a>
       </div>
     </header>
 
-    <!-- Library Section: Available Books -->
-    <section class="space-y-8">
+    <!-- Library Section: Books List -->
+    <section class="space-y-6">
       <div class="flex items-center justify-between pb-3 border-b border-stone-200/50 dark:border-stone-800/50">
         <div>
           <h2 class="text-xl sm:text-2xl font-serif font-bold text-stone-900 dark:text-stone-100">
             Scripture Library
           </h2>
           <p class="text-xs text-stone-500 dark:text-stone-400 font-sans mt-0.5">
-            Fully available scriptures ready for distraction-free reading
+            Select any book to browse its chapters and commence reading
           </p>
         </div>
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-xs font-sans font-medium">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          1 Book Fully Available
+          1 Book Available &bull; 2 In Preparation
         </span>
       </div>
 
-      <!-- Fully Available Book Showcase: Bhagavad-gītā As It Is -->
-      <div class="flex flex-col md:flex-row items-center md:items-start gap-8 p-6 sm:p-8 rounded-2xl bg-white/70 dark:bg-[#181614]/70 border border-stone-200/60 dark:border-stone-800/60 shadow-xs">
-        <!-- Book Cover Presentation -->
-        <a href="/library/bg/1/1" class="group block shrink-0" title="Open Bhagavad-gītā">
-          <BookCover
-            title="Bhagavad-gītā As It Is"
-            sanskritTitle="श्रीमद्भगवद्गीता यथारूप"
-            author="A.C. Bhaktivedanta Swami Prabhupāda"
-            size="md"
-          />
+      <!-- Book Cards Grid -->
+      <div class="space-y-4">
+        <!-- 1. Bhagavad-gītā As It Is (Available) -->
+        <a
+          href="/library/bg"
+          class="p-6 sm:p-8 rounded-2xl bg-white/70 dark:bg-[#181614]/70 border border-stone-200/60 dark:border-stone-800/60 hover:border-amber-400 dark:hover:border-amber-600/60 transition shadow-xs flex flex-col md:flex-row items-center md:items-start gap-8 group"
+        >
+          <div class="shrink-0 group-hover:scale-[1.02] transition-transform">
+            <BookCover
+              title="Bhagavad-gītā As It Is"
+              sanskritTitle="श्रीमद्भगवद्गीता यथारूप"
+              author="A.C. Bhaktivedanta Swami Prabhupāda"
+              coverUrl="/images/gita-cover.webp"
+              size="md"
+            />
+          </div>
+
+          <div class="flex-1 space-y-4 text-center md:text-left">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs font-sans text-amber-800 dark:text-amber-400 font-medium mb-1">
+                <span class="font-serif">श्रीमद्भगवद्गीता यथारूप</span>
+                <span>&bull;</span>
+                <span class="text-emerald-700 dark:text-emerald-400 font-semibold">Complete Edition Available</span>
+              </div>
+              <h3 class="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300 transition leading-tight">
+                Bhagavad-gītā As It Is
+              </h3>
+              <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 font-sans mt-1">
+                Translation and commentary by His Divine Grace A.C. Bhaktivedanta Swami Prabhupāda
+              </p>
+            </div>
+
+            <p class="text-stone-600 dark:text-stone-300 font-serif text-sm sm:text-base leading-relaxed">
+              The philosophical essence of Vedic wisdom spoken directly by Lord Śrī Kṛṣṇa on the battlefield of Kurukṣetra. Covers the nature of consciousness, the soul, karma, time, and devotional yoga.
+            </p>
+
+            <!-- Book Features Tags -->
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1 font-sans text-xs">
+              <span class="px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800/80 text-stone-700 dark:text-stone-300 font-medium">18 Chapters</span>
+              <span class="px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800/80 text-stone-700 dark:text-stone-300 font-medium">700 Verses</span>
+              <span class="px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800/80 text-stone-700 dark:text-stone-300 font-medium">Devanagari + IAST</span>
+              <span class="px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800/80 text-stone-700 dark:text-stone-300 font-medium">English &amp; हिन्दी</span>
+            </div>
+
+            <!-- Open Book Action -->
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2 font-sans text-xs">
+              <span class="px-5 py-2.5 rounded-xl bg-amber-700 group-hover:bg-amber-800 text-white font-medium transition shadow-xs inline-flex items-center gap-2">
+                <span>Open Book &bull; Browse Chapters</span>
+                <span>&rarr;</span>
+              </span>
+            </div>
+          </div>
         </a>
 
-        <!-- Book Details & Reading Actions -->
-        <div class="flex-1 space-y-5 text-center md:text-left">
-          <div>
-            <div class="inline-flex items-center gap-2 text-xs font-sans text-amber-800 dark:text-amber-400 font-medium mb-1">
-              <span class="font-serif">श्रीमद्भगवद्गीता यथारूप</span>
-              <span>&bull;</span>
-              <span>Core Vedic Scripture</span>
-            </div>
-            <h3 class="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-stone-100 leading-tight">
-              Bhagavad-gītā As It Is
-            </h3>
-            <p class="text-xs sm:text-sm text-stone-500 dark:text-stone-400 font-sans mt-1">
-              Complete translation and purport commentary by His Divine Grace A.C. Bhaktivedanta Swami Prabhupāda
-            </p>
-          </div>
-
-          <p class="text-stone-600 dark:text-stone-300 font-serif text-sm sm:text-base leading-relaxed">
-            The philosophical essence of the Vedas spoken directly by Lord Śrī Kṛṣṇa on the battlefield of Kurukṣetra. Covers the nature of consciousness, the self, karma, time, and devotional yoga.
-          </p>
-
-          <!-- Book Features List -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 py-1 font-sans text-xs text-stone-600 dark:text-stone-400">
-            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-stone-900/40 border border-stone-100 dark:border-stone-800/80">
-              <span class="block font-bold text-stone-900 dark:text-stone-100 text-sm">18</span>
-              <span>Chapters</span>
-            </div>
-            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-stone-900/40 border border-stone-100 dark:border-stone-800/80">
-              <span class="block font-bold text-stone-900 dark:text-stone-100 text-sm">700</span>
-              <span>Verses</span>
-            </div>
-            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-stone-900/40 border border-stone-100 dark:border-stone-800/80">
-              <span class="block font-bold text-stone-900 dark:text-stone-100 text-sm">Devanagari</span>
-              <span>+ IAST Script</span>
-            </div>
-            <div class="p-2.5 rounded-lg bg-stone-50 dark:bg-stone-900/40 border border-stone-100 dark:border-stone-800/80">
-              <span class="block font-bold text-stone-900 dark:text-stone-100 text-sm">Dual Lang</span>
-              <span>English &amp; हिन्दी</span>
-            </div>
-          </div>
-
-          <!-- Direct Reading CTAs -->
-          <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2 font-sans text-xs">
-            <a
-              href="/library/bg/1/1"
-              class="px-5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-medium transition shadow-xs inline-flex items-center gap-2"
-            >
-              <span>Start Reading</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </a>
-
-            <a
-              href="/library/bg"
-              class="px-4 py-2.5 rounded-xl bg-white dark:bg-[#201d1a] border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 font-medium hover:bg-stone-50 dark:hover:bg-stone-800 transition"
-            >
-              Browse Chapters (1–18)
-            </a>
-
-            <!-- Resume Last Read if exists -->
-            <a
-              id="home-resume-btn"
-              href="/library/bg/1/1"
-              class="hidden px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800 font-medium hover:bg-amber-100 dark:hover:bg-amber-900/60 transition inline-flex items-center gap-1.5"
-            >
-              <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span id="home-resume-text">Continue Reading</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Table of Contents: All 18 Chapters -->
-    <section class="space-y-6">
-      <div class="flex items-center justify-between pb-3 border-b border-stone-200/50 dark:border-stone-800/50">
-        <div>
-          <h2 class="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-stone-100">
-            Bhagavad-gītā Chapters
-          </h2>
-          <p class="text-xs text-stone-500 dark:text-stone-400 font-sans mt-0.5">
-            Select any chapter to begin reading
-          </p>
-        </div>
-        <span class="text-xs font-sans text-stone-400">18 Chapters</span>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-        {chaptersData.map((ch: any) => (
+        <!-- Upcoming Books in Canon -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <!-- 2. Śrīmad-Bhāgavatam -->
           <a
-            href={`/library/bg/${ch.num}`}
-            class="p-4 rounded-xl bg-white/60 dark:bg-[#181614]/60 border border-stone-200/60 dark:border-stone-800/60 hover:border-amber-400 dark:hover:border-amber-600/60 hover:bg-amber-50/20 dark:hover:bg-amber-950/15 transition group flex flex-col justify-between"
+            href="/library/sb"
+            class="p-5 rounded-2xl bg-white/60 dark:bg-[#181614]/60 border border-stone-200/60 dark:border-stone-800/60 hover:border-amber-400 dark:hover:border-amber-600/60 hover:bg-amber-50/20 dark:hover:bg-amber-950/20 transition group flex flex-col justify-between"
           >
-            <div>
-              <div class="flex items-center justify-between text-[11px] font-sans text-stone-400 dark:text-stone-500 mb-1.5">
-                <span class="font-medium text-amber-800 dark:text-amber-400">Chapter {ch.num}</span>
-                <span>{ch.totalVerses} Verses</span>
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between text-[11px] font-sans">
+                <span class="font-serif text-amber-800 dark:text-amber-400 font-medium">श्रीमद्भागवतम्</span>
+                <span class="px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 font-medium">12 Cantos &bull; Upcoming</span>
               </div>
-              <h3 class="text-sm font-serif font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300 leading-snug">
-                {ch.title}
-              </h3>
+              <h4 class="text-xl font-serif font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300 transition">
+                Śrīmad-Bhāgavatam
+              </h4>
+              <p class="text-xs text-stone-500 dark:text-stone-400 font-sans">
+                Translation and commentary by Śrīla Prabhupāda
+              </p>
+              <p class="text-xs text-stone-600 dark:text-stone-300 font-serif leading-relaxed">
+                The spotless Purāṇa compiled by Śrīla Vyāsadeva focusing on the transcendental pastimes of Lord Śrī Kṛṣṇa and pure devotional service.
+              </p>
             </div>
-
-            <div class="mt-3 pt-2.5 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between text-[11px] font-sans text-stone-400 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition">
-              <span>Read Chapter &rarr;</span>
+            <div class="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between text-xs font-sans text-stone-400 group-hover:text-amber-700 dark:group-hover:text-amber-400 font-medium">
+              <span>View Cantos</span>
+              <span>&rarr;</span>
             </div>
           </a>
-        ))}
+
+          <!-- 3. Śrī Īśopaniṣad -->
+          <a
+            href="/library/iso"
+            class="p-5 rounded-2xl bg-white/60 dark:bg-[#181614]/60 border border-stone-200/60 dark:border-stone-800/60 hover:border-amber-400 dark:hover:border-amber-600/60 hover:bg-amber-50/20 dark:hover:bg-amber-950/20 transition group flex flex-col justify-between"
+          >
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between text-[11px] font-sans">
+                <span class="font-serif text-amber-800 dark:text-amber-400 font-medium">ईशोपनिषद्</span>
+                <span class="px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 font-medium">18 Mantras &bull; Upcoming</span>
+              </div>
+              <h4 class="text-xl font-serif font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300 transition">
+                Śrī Īśopaniṣad
+              </h4>
+              <p class="text-xs text-stone-500 dark:text-stone-400 font-sans">
+                Translation and commentary by Śrīla Prabhupāda
+              </p>
+              <p class="text-xs text-stone-600 dark:text-stone-300 font-serif leading-relaxed">
+                The foremost of the 108 principal Upaniṣads revealing the divine apex concerning the relation between the soul and the Supreme Lord.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between text-xs font-sans text-stone-400 group-hover:text-amber-700 dark:group-hover:text-amber-400 font-medium">
+              <span>View Mantras</span>
+              <span>&rarr;</span>
+            </div>
+          </a>
+        </div>
       </div>
     </section>
   </div>

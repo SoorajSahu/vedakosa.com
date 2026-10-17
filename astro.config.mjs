@@ -69,15 +69,9 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
-    worker: {
-      format: 'es'
-    },
-    optimizeDeps: {
-      exclude: ['@sqlite.org/sqlite-wasm']
-    },
     server: {
       watch: {
-        ignored: ['**/raw-data/**', '**/.git/**', '**/public/db/**']
+        ignored: ['**/raw-data/**', '**/.git/**']
       }
     }
   }

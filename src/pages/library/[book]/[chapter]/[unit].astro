@@ -6,14 +6,38 @@ import { isImportantVerse } from '../../../../lib/important-verses';
 import versesData from '../../../../data/verses.json';
 
 export async function getStaticPaths() {
-  return versesData.map((v: any) => ({
-    params: {
-      book: v.bookSlug,
-      chapter: v.chapterNum,
-      unit: v.unit
-    },
-    props: v
-  }));
+  const paths: any[] = [];
+  for (const v of (versesData as any[])) {
+    paths.push({
+      params: {
+        book: v.bookSlug,
+        chapter: String(v.chapterNum),
+        unit: String(v.unit)
+      },
+      props: v
+    });
+
+    if (v.label && v.label.includes('-')) {
+      const m = v.label.match(/(\d+)\s*-\s*(\d+)/);
+      if (m) {
+        const start = parseInt(m[1], 10);
+        const end = parseInt(m[2], 10);
+        for (let i = start; i <= end; i++) {
+          if (String(i) !== String(v.unit)) {
+            paths.push({
+              params: {
+                book: v.bookSlug,
+                chapter: String(v.chapterNum),
+                unit: String(i)
+              },
+              props: v
+            });
+          }
+        }
+      }
+    }
+  }
+  return paths;
 }
 
 const {

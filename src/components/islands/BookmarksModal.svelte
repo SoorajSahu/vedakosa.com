@@ -51,10 +51,12 @@
     currentReadingPath = path;
     isCurrentPageBookmarked = isBookmarked(path);
 
-    if (path.startsWith('/library/') && path !== '/library') {
-      const parts = path.split('/').filter(Boolean); // ['library', 'bg', '1', '1']
-      const ch = parts[2];
-      const unit = parts[3];
+    const parts = path.split('/').filter(Boolean);
+    const libIdx = parts.indexOf('library');
+
+    if (libIdx !== -1 && parts.length > libIdx + 1) {
+      const ch = parts[libIdx + 2];
+      const unit = parts[libIdx + 3];
       if (ch && unit) {
         currentPageRef = `Bhagavad-gītā ${ch}.${unit}`;
       } else if (ch) {
@@ -87,9 +89,10 @@
     if (typeof window === 'undefined') return;
     const path = window.location.pathname;
     const parts = path.split('/').filter(Boolean);
-    const bookSlug = parts[1] || 'bg';
-    const chapterNum = parts[2] || '1';
-    const unit = parts[3] || '1';
+    const libIdx = parts.indexOf('library');
+    const bookSlug = (libIdx !== -1 && parts[libIdx + 1]) ? parts[libIdx + 1] : 'bg';
+    const chapterNum = (libIdx !== -1 && parts[libIdx + 2]) ? parts[libIdx + 2] : '1';
+    const unit = (libIdx !== -1 && parts[libIdx + 3]) ? parts[libIdx + 3] : '1';
 
     const item: BookmarkItem = {
       id: `${bookSlug}-${chapterNum}-${unit}`,

@@ -31,6 +31,7 @@ export async function getStaticPaths() {
         sanskritTitle: 'श्रीमद्भगवद्गीता यथारूप',
         author: 'His Divine Grace A.C. Bhaktivedanta Swami Prabhupāda',
         description: 'The Bhagavad-gītā is the main sourcebook on yoga and a concise summary of India\'s Vedic wisdom. Spoken by Lord Śrī Kṛṣṇa on the battlefield of Kurukṣetra.',
+        coverUrl: '/images/gita-cover.webp',
         sectionLabel: 'Chapters',
         sections: formattedChapters
       }
@@ -62,7 +63,7 @@ export async function getStaticPaths() {
   ];
 }
 
-const { slug, title, sanskritTitle, author, description, sectionLabel, sections } = Astro.props;
+const { slug, title, sanskritTitle, author, description, coverUrl, sectionLabel, sections } = Astro.props;
 
 const breadcrumbs = [
   { label: 'Library', href: '/library' },
@@ -129,6 +130,7 @@ const bookSchema = {
         title={title}
         sanskritTitle={sanskritTitle}
         author={author}
+        coverUrl={coverUrl}
         size="md"
       />
 
